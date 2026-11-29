@@ -115,7 +115,7 @@ function ConstellationGroup({ skills, activeCategory, radius, rotationRef, veloc
             zIndexRange={[20, 0]}
           >
             <span
-              className={`skill-node skill-node--tier-${skill.tier}${matches ? " is-match" : " is-dimmed"}${isHovered ? " is-hovered" : ""}`}
+              className={`skill-node cursor-target skill-node--tier-${skill.tier}${matches ? " is-match" : " is-dimmed"}${isHovered ? " is-hovered" : ""}`}
               style={{ "--node-accent": color }}
               onMouseEnter={() => setHoveredSkill(skill.name)}
               onMouseLeave={() => setHoveredSkill(null)}

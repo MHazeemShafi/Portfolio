@@ -1,8 +1,9 @@
+import { useRef } from "react";
 import { useLenis } from "./hooks/useLenis";
 import SpaceScene from "./scenes/SpaceScene";
+import TargetCursor from "./components/ui/TargetCursor";
 import Navbar from "./components/navigation/Navbar";
 import ScrollProgress from "./components/layout/ScrollProgress";
-import Footer from "./components/layout/Footer";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Projects from "./components/sections/Projects";
@@ -12,24 +13,25 @@ import Contact from "./components/sections/Contact";
 
 export default function App() {
   useLenis();
+  const transitionRef = useRef({ progress: 0 });
 
   return (
     <div className="app-shell">
-      <SpaceScene />
+      <TargetCursor />
+      <SpaceScene transitionRef={transitionRef} />
       <ScrollProgress />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
       <Navbar />
       <main id="main-content" className="main-content">
-        <Hero />
+        <Hero transitionRef={transitionRef} />
         <About />
         <Projects />
         <Education />
         <Skills />
         <Contact />
       </main>
-      <Footer />
     </div>
   );
 }

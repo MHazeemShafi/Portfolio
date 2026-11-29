@@ -66,7 +66,7 @@ export default function Navbar() {
         <div className="nav-inner">
           <a
             href="#hero"
-            className="nav-logo"
+            className="nav-logo cursor-target"
             onClick={(e) => navigate(e, "hero")}
             aria-label="Hazeem Shafi — back to top"
           >
@@ -78,7 +78,7 @@ export default function Navbar() {
               <a
                 key={id}
                 href={`#${id}`}
-                className={`nav-link${activeId === id ? " is-active" : ""}`}
+                className={`nav-link cursor-target${activeId === id ? " is-active" : ""}`}
                 onClick={(e) => navigate(e, id)}
                 aria-current={activeId === id ? "page" : undefined}
               >

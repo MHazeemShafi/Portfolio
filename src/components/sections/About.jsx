@@ -23,11 +23,11 @@ export default function About() {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       gsap.from(".about-portrait-wrap", {
-        scale: 0.94,
+        scale: 0.92,
         opacity: 0,
         duration: 0.9,
         ease: "power3.out",
-        scrollTrigger: { trigger: ".about-grid", start: "top 80%", once: true },
+        scrollTrigger: { trigger: ".about-grid", start: "top 82%", once: true },
       });
       gsap.from(".about-row", {
         y: 18,
@@ -35,7 +35,7 @@ export default function About() {
         duration: 0.65,
         stagger: 0.08,
         ease: "power3.out",
-        scrollTrigger: { trigger: ".about-rows", start: "top 82%", once: true },
+        scrollTrigger: { trigger: ".about-rows", start: "top 84%", once: true },
       });
     }, sectionRef);
 
@@ -43,7 +43,7 @@ export default function About() {
   }, []);
 
   return (
-    <section id="about" className="section" ref={sectionRef} aria-labelledby="about-heading">
+    <section id="about" className="section about-section" ref={sectionRef} aria-labelledby="about-heading">
       <div className="container">
         <div className="about-grid">
           {/* Left: Large circular portrait with orbital arc */}
@@ -76,6 +76,7 @@ export default function About() {
                   src="/images/profile.jpg"
                   alt="Portrait of Hazeem Shafi"
                   loading="lazy"
+                  onLoad={() => ScrollTrigger.refresh()}
                 />
               </div>
             </div>
@@ -99,7 +100,7 @@ export default function About() {
 
             <div className="about-socials" role="group" aria-label="Social links">
               <a
-                className="icon-sq-btn"
+                className="icon-sq-btn cursor-target"
                 href="https://github.com/MHazeemShafi"
                 target="_blank"
                 rel="noreferrer"
@@ -111,7 +112,7 @@ export default function About() {
                 </svg>
               </a>
               <a
-                className="icon-sq-btn"
+                className="icon-sq-btn cursor-target"
                 href="mailto:stryker461@gmail.com"
                 aria-label="Send email to stryker461@gmail.com"
                 title="Email"
@@ -122,7 +123,7 @@ export default function About() {
                 </svg>
               </a>
               <a
-                className="icon-sq-btn"
+                className="icon-sq-btn cursor-target"
                 href="https://in.linkedin.com/in/mohammed-hazeem-shafi-b06aa9386"
                 target="_blank"
                 rel="noreferrer"

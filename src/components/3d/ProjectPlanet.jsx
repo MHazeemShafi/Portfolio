@@ -21,67 +21,39 @@ const RIM_FRAG = /* glsl */ `
   }
 `;
 
-function createPlanetTexture(primaryHex, secondaryHex, type) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-
-  const grad = ctx.createLinearGradient(0, 0, 512, 256);
-  grad.addColorStop(0, primaryHex);
-  grad.addColorStop(0.5, secondaryHex);
-  grad.addColorStop(1, primaryHex);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
-
-  // Subtle latitude bands & atmospheric eddies
-  const bandCount = type === "terrestrial" ? 14 : 22;
-  for (let i = 0; i < bandCount; i++) {
-    const y = (i / bandCount) * 256;
-    const h = 4 + (i % 5) * 3;
-    ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(4,6,12,0.12)";
-    ctx.fillRect(0, y, 512, h);
+function createRadialRingGeometry(innerRadius, outerRadius, segments = 72) {
+  const geo = new THREE.RingGeometry(innerRadius, outerRadius, segments);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const radius = v.length();
+    const u = (radius - innerRadius) / (outerRadius - innerRadius);
+    uv.setXY(i, u, 0.5);
   }
-
-  // Organic surface patches
-  for (let i = 0; i < 42; i++) {
-    const x = (Math.sin(i * 12.9898) * 0.5 + 0.5) * 512;
-    const y = (Math.cos(i * 78.233) * 0.5 + 0.5) * 256;
-    const rx = 18 + (i % 6) * 10;
-    const ry = 8 + (i % 4) * 5;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0.2, 0, Math.PI * 2);
-    ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.07)" : "rgba(4,6,12,0.1)";
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  return tex;
+  return geo;
 }
 
-export default function ProjectPlanet({
-  project,
-  isSelected,
-  isDimmed,
-  onSelect,
-  reduced = false,
-}) {
+export default function ProjectPlanet({ project, reduced = false }) {
   const groupRef = useRef(null);
   const meshRef = useRef(null);
   const cloudsRef = useRef(null);
+  const atmosRef = useRef(null);
+  const leaveTimerRef = useRef(null);
   const [hovered, setHovered] = useState(false);
 
   const { planet } = project;
+
+  const surfaceTex = useTexture(planet.texture);
   const bumpMap = useTexture("/textures/planets/moon_1024.jpg");
   const cloudsMap = useTexture("/textures/earth/earth_clouds_1024.png");
+  const ringMap = useTexture(planet.ringTexture || "/textures/planets/2k_saturn_ring_alpha.png");
 
-  const surfaceTex = useMemo(
-    () => createPlanetTexture(planet.primaryColor, planet.secondaryColor, planet.type),
-    [planet.primaryColor, planet.secondaryColor, planet.type]
-  );
+  const ringGeo = useMemo(() => {
+    if (!planet.rings) return null;
+    return createRadialRingGeometry(planet.radius * 1.32, planet.radius * 2.18, 72);
+  }, [planet.rings, planet.radius]);
 
   const atmosMat = useMemo(
     () =>
@@ -90,7 +62,7 @@ export default function ProjectPlanet({
         fragmentShader: RIM_FRAG,
         uniforms: {
           uColor: { value: new THREE.Color(planet.atmosphereColor) },
-          uIntensity: { value: 0.65 },
+          uIntensity: { value: 0.48 },
         },
         blending: THREE.AdditiveBlending,
         side: THREE.BackSide,
@@ -102,10 +74,11 @@ export default function ProjectPlanet({
 
   useEffect(() => {
     return () => {
-      surfaceTex.dispose();
+      if (ringGeo) ringGeo.dispose();
       atmosMat.dispose();
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     };
-  }, [surfaceTex, atmosMat]);
+  }, [ringGeo, atmosMat]);
 
   useEffect(() => {
     document.body.style.cursor = hovered ? "pointer" : "";
@@ -114,6 +87,27 @@ export default function ProjectPlanet({
     };
   }, [hovered]);
 
+  const cancelLeave = () => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+  };
+
+  const handleEnter = () => {
+    cancelLeave();
+    setHovered(true);
+  };
+
+  const handleLeave = () => {
+    cancelLeave();
+    leaveTimerRef.current = setTimeout(() => setHovered(false), 140);
+  };
+
+  const openRepository = () => {
+    window.open(project.repository, "_blank", "noopener,noreferrer");
+  };
+
   useFrame((state, delta) => {
     if (!meshRef.current || !groupRef.current) return;
     if (!reduced) {
@@ -121,13 +115,19 @@ export default function ProjectPlanet({
       if (cloudsRef.current) {
         cloudsRef.current.rotation.y += delta * (planet.rotationSpeed * 1.35);
       }
-      const bob = Math.sin(state.clock.elapsedTime * 0.7 + planet.position[0]) * 0.08;
+      const bob = Math.sin(state.clock.elapsedTime * 0.65 + planet.position[0]) * 0.07;
       groupRef.current.position.y = planet.position[1] + bob;
     }
 
-    const targetScale = isSelected ? 1.18 : hovered ? 1.07 : isDimmed ? 0.88 : 1.0;
+    const targetScale = hovered ? 1.08 : 1.0;
     const s = groupRef.current.scale.x + (targetScale - groupRef.current.scale.x) * 0.1;
     groupRef.current.scale.setScalar(s);
+
+    if (atmosRef.current?.material?.uniforms?.uIntensity) {
+      const targetRim = hovered ? 0.85 : 0.45;
+      atmosRef.current.material.uniforms.uIntensity.value +=
+        (targetRim - atmosRef.current.material.uniforms.uIntensity.value) * 0.1;
+    }
   });
 
   return (
@@ -136,81 +136,102 @@ export default function ProjectPlanet({
       position={planet.position}
       onClick={(e) => {
         e.stopPropagation();
-        onSelect(project.slug);
+        openRepository();
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHovered(true);
+        handleEnter();
       }}
-      onPointerOut={() => setHovered(false)}
+      onPointerOut={() => handleLeave()}
     >
-      {/* Core sphere */}
+      {/* Core textured sphere */}
       <mesh ref={meshRef}>
-        <sphereGeometry args={[planet.radius, 48, 48]} />
+        <sphereGeometry args={[planet.radius, 64, 64]} />
         <meshStandardMaterial
           map={surfaceTex}
-          bumpMap={bumpMap}
-          bumpScale={planet.type === "terrestrial" ? 0.045 : 0.015}
-          roughness={planet.type === "terrestrial" ? 0.85 : 0.62}
-          metalness={0.08}
+          bumpMap={planet.type === "mars" ? bumpMap : undefined}
+          bumpScale={planet.type === "mars" ? 0.035 : 0}
+          roughness={planet.type === "mars" ? 0.86 : 0.72}
+          metalness={0.04}
         />
       </mesh>
 
-      {/* Cloud shell (AirMesh) */}
+      {/* Subtle cloud layer for AirMesh */}
       {planet.clouds && (
         <mesh ref={cloudsRef}>
-          <sphereGeometry args={[planet.radius * 1.022, 36, 36]} />
+          <sphereGeometry args={[planet.radius * 1.018, 48, 48]} />
           <meshStandardMaterial
             map={cloudsMap}
             transparent
-            opacity={0.32}
+            opacity={0.26}
             depthWrite={false}
             roughness={1}
           />
         </mesh>
       )}
 
-      {/* Planetary ring (NexSight) */}
-      {planet.rings && (
-        <mesh rotation={[Math.PI / 2.35, 0.28, 0]}>
-          <ringGeometry args={[planet.radius * 1.35, planet.radius * 1.9, 64]} />
+      {/* Proportioned Saturn-style ring for NexSight */}
+      {planet.rings && ringGeo && (
+        <mesh geometry={ringGeo} rotation={[Math.PI / 2.3, 0.25, 0]}>
           <meshStandardMaterial
-            color={planet.secondaryColor}
+            map={ringMap}
             transparent
-            opacity={0.38}
+            opacity={0.82}
             side={THREE.DoubleSide}
-            roughness={0.7}
+            roughness={0.8}
+            depthWrite={false}
           />
         </mesh>
       )}
 
-      {/* Atmospheric glow */}
-      <mesh scale={planet.radius * 1.09} material={atmosMat}>
+      {/* Restrained atmospheric rim */}
+      <mesh ref={atmosRef} scale={planet.radius * 1.075} material={atmosMat}>
         <sphereGeometry args={[1, 32, 32]} />
       </mesh>
 
-      {/* Selection / hover orbital indicator */}
-      {(hovered || isSelected) && (
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[planet.radius * 1.26, planet.radius * 1.28, 64]} />
-          <meshBasicMaterial
-            color="#7eb6ff"
-            transparent
-            opacity={isSelected ? 0.85 : 0.5}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-      )}
-
-      {/* Floating planet label */}
+      {/* Always-visible minimal planet name + hover description tooltip */}
       <Html
-        position={[0, -(planet.radius + 0.52), 0]}
+        position={[0, -(planet.radius + 0.45), 0]}
         center
-        style={{ pointerEvents: "none" }}
+        zIndexRange={[30, 0]}
       >
-        <div className={`planet-label${isSelected ? " is-selected" : ""}${hovered ? " is-hovered" : ""}`}>
-          <span className="planet-label-num">{project.number}</span>
-          <span className="planet-label-name">{project.name}</span>
+        <div
+          className={`planet-anchor-wrap${hovered ? " is-hovered" : ""}`}
+          onMouseEnter={handleEnter}
+          onMouseLeave={handleLeave}
+        >
+          <a
+            href={project.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="planet-name-pill cursor-target"
+            aria-label={`${project.name} — open GitHub repository`}
+          >
+            <span className="planet-label-num">{project.number}</span>
+            <span className="planet-label-name">{project.name}</span>
+          </a>
+
+          <a
+            href={project.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`planet-hover-card cursor-target${hovered ? " is-visible" : ""}`}
+            tabIndex={hovered ? 0 : -1}
+            aria-hidden={!hovered}
+          >
+            <span className="planet-hover-cat">
+              {project.number} · {project.category}
+            </span>
+            <strong className="planet-hover-title">{project.name}</strong>
+            <p className="planet-hover-desc">{project.shortDesc}</p>
+            {project.event ? (
+              <span className="planet-hover-meta">
+                {project.event} · {project.role}
+              </span>
+            ) : (
+              <span className="planet-hover-meta">{project.metaLine}</span>
+            )}
+          </a>
         </div>
       </Html>
     </group>

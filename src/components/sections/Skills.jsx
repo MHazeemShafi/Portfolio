@@ -29,7 +29,7 @@ export default function Skills() {
             </span>
             <button
               type="button"
-              className="skills-view-toggle"
+              className="skills-view-toggle cursor-target"
               onClick={() => setListMode((v) => !v)}
               aria-pressed={listMode}
             >
@@ -44,7 +44,7 @@ export default function Skills() {
             <button
               key={category}
               type="button"
-              className={`filter-pill${activeCategory === category ? " is-active" : ""}`}
+              className={`filter-pill cursor-target${activeCategory === category ? " is-active" : ""}`}
               onClick={() => setActiveCategory(category)}
               aria-pressed={activeCategory === category}
             >
