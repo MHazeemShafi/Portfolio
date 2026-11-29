@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
-const _screenVec = new THREE.Vector3();
+const _worldPos = new THREE.Vector3();
 
 const RIM_VERT = /* glsl */ `
   varying vec3 vNormal;
@@ -37,14 +37,19 @@ function createRadialRingGeometry(innerRadius, outerRadius, segments = 72) {
   return geo;
 }
 
-export default function ProjectPlanet({ project, reduced = false }) {
+export default function ProjectPlanet({
+  project,
+  reduced = false,
+  hovered = false,
+  onEnter,
+  onLeave,
+  onCoords,
+}) {
   const groupRef = useRef(null);
   const meshRef = useRef(null);
   const cloudsRef = useRef(null);
   const atmosRef = useRef(null);
-  const leaveTimerRef = useRef(null);
-  const [hovered, setHovered] = useState(false);
-  const [flippedAbove, setFlippedAbove] = useState(false);
+  const pillRef = useRef(null);
 
   const { planet } = project;
 
@@ -79,40 +84,59 @@ export default function ProjectPlanet({ project, reduced = false }) {
     return () => {
       if (ringGeo) ringGeo.dispose();
       atmosMat.dispose();
-      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     };
   }, [ringGeo, atmosMat]);
 
   useEffect(() => {
-    document.body.style.cursor = hovered ? "pointer" : "";
-    return () => {
-      document.body.style.cursor = "";
-    };
-  }, [hovered]);
-
-  const cancelLeave = () => {
-    if (leaveTimerRef.current) {
-      clearTimeout(leaveTimerRef.current);
-      leaveTimerRef.current = null;
+    if (hovered) {
+      document.body.style.cursor = "pointer";
+      if (pillRef.current) {
+        const pr = pillRef.current.getBoundingClientRect();
+        onCoords({
+          x: pr.left + pr.width / 2,
+          y: pr.top + pr.height / 2,
+          h: pr.height,
+        });
+      }
+      return () => {
+        document.body.style.cursor = "";
+      };
     }
-  };
+    return undefined;
+  }, [hovered, onCoords]);
 
-  const handleEnter = () => {
-    cancelLeave();
-    setHovered(true);
-  };
-
-  const handleLeave = () => {
-    cancelLeave();
-    leaveTimerRef.current = setTimeout(() => setHovered(false), 140);
-  };
-
-  const openRepository = () => {
+  const openRepository = useCallback(() => {
     window.open(project.repository, "_blank", "noopener,noreferrer");
-  };
+  }, [project.repository]);
+
+  const isCoarsePointer = () =>
+    typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches;
+
+  const handlePlanetClick = useCallback(
+    (e) => {
+      e.stopPropagation();
+      if (isCoarsePointer() && !hovered) {
+        onEnter(project.slug);
+        return;
+      }
+      openRepository();
+    },
+    [hovered, onEnter, project.slug, openRepository]
+  );
+
+  const handlePillClick = useCallback(
+    (e) => {
+      if (isCoarsePointer() && !hovered) {
+        e.preventDefault();
+        onEnter(project.slug);
+      }
+    },
+    [hovered, onEnter, project.slug]
+  );
 
   useFrame((state, delta) => {
     if (!meshRef.current || !groupRef.current) return;
+
     if (!reduced) {
       meshRef.current.rotation.y += delta * planet.rotationSpeed;
       if (cloudsRef.current) {
@@ -132,34 +156,44 @@ export default function ProjectPlanet({ project, reduced = false }) {
         (targetRim - atmosRef.current.material.uniforms.uIntensity.value) * 0.1;
     }
 
-    // Viewport-aware card flip: project card-anchor world position to screen space.
-    // The Html anchor sits at [planet.x, planet.y - (radius + 0.45), planet.z].
-    _screenVec.set(
-      planet.position[0],
-      planet.position[1] - (planet.radius + 0.45),
-      planet.position[2]
-    );
-    _screenVec.project(state.camera);
-    // Convert NDC y to CSS pixel (top of viewport = 0, bottom = window.innerHeight)
-    const screenY = (1 - (_screenVec.y + 1) / 2) * window.innerHeight;
-    // Estimated card height (px): pill + gap + card = ~180px
-    const CARD_H = 182;
-    setFlippedAbove(screenY + CARD_H + 24 > window.innerHeight);
+    if (hovered) {
+      if (pillRef.current) {
+        const pr = pillRef.current.getBoundingClientRect();
+        onCoords({
+          x: pr.left + pr.width / 2,
+          y: pr.top + pr.height / 2,
+          h: pr.height,
+        });
+      } else {
+        const bobOffset = reduced
+          ? 0
+          : Math.sin(state.clock.elapsedTime * 0.65 + planet.position[0]) * 0.07;
+        _worldPos.set(
+          planet.position[0],
+          planet.position[1] + bobOffset - (planet.radius + 0.45),
+          planet.position[2]
+        );
+        _worldPos.project(state.camera);
+        const canvasRect = state.gl.domElement.getBoundingClientRect();
+        onCoords({
+          x: canvasRect.left + (_worldPos.x * 0.5 + 0.5) * canvasRect.width,
+          y: canvasRect.top + (1 - (_worldPos.y * 0.5 + 0.5)) * canvasRect.height,
+          h: 28,
+        });
+      }
+    }
   });
 
   return (
     <group
       ref={groupRef}
       position={planet.position}
-      onClick={(e) => {
-        e.stopPropagation();
-        openRepository();
-      }}
+      onClick={handlePlanetClick}
       onPointerOver={(e) => {
         e.stopPropagation();
-        handleEnter();
+        onEnter(project.slug);
       }}
-      onPointerOut={() => handleLeave()}
+      onPointerOut={() => onLeave()}
     >
       {/* Core textured sphere */}
       <mesh ref={meshRef}>
@@ -206,7 +240,7 @@ export default function ProjectPlanet({ project, reduced = false }) {
         <sphereGeometry args={[1, 32, 32]} />
       </mesh>
 
-      {/* Always-visible minimal planet name + hover description tooltip */}
+      {/* Name pill — stays inside drei Html */}
       <Html
         position={[0, -(planet.radius + 0.45), 0]}
         center
@@ -214,40 +248,21 @@ export default function ProjectPlanet({ project, reduced = false }) {
       >
         <div
           className={`planet-anchor-wrap${hovered ? " is-hovered" : ""}`}
-          onMouseEnter={handleEnter}
-          onMouseLeave={handleLeave}
+          data-planet-slug={project.slug}
+          onMouseEnter={() => onEnter(project.slug)}
+          onMouseLeave={() => onLeave()}
         >
           <a
+            ref={pillRef}
             href={project.repository}
             target="_blank"
             rel="noopener noreferrer"
             className="planet-name-pill cursor-target"
             aria-label={`${project.name} — open GitHub repository`}
+            onClick={handlePillClick}
           >
             <span className="planet-label-num">{project.number}</span>
             <span className="planet-label-name">{project.name}</span>
-          </a>
-
-          <a
-            href={project.repository}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`planet-hover-card cursor-target${hovered ? " is-visible" : ""}${flippedAbove ? " is-above" : ""}`}
-            tabIndex={hovered ? 0 : -1}
-            aria-hidden={!hovered}
-          >
-            <span className="planet-hover-cat">
-              {project.number} · {project.category}
-            </span>
-            <strong className="planet-hover-title">{project.name}</strong>
-            <p className="planet-hover-desc">{project.shortDesc}</p>
-            {project.event ? (
-              <span className="planet-hover-meta">
-                {project.event} · {project.role}
-              </span>
-            ) : (
-              <span className="planet-hover-meta">{project.metaLine}</span>
-            )}
           </a>
         </div>
       </Html>
