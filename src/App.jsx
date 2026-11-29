@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "./hooks/useLenis";
 import SpaceScene from "./scenes/SpaceScene";
-import SpacePreloader from "./components/ui/SpacePreloader";
 import TargetCursor from "./components/ui/TargetCursor";
 import Navbar from "./components/navigation/Navbar";
 import ScrollProgress from "./components/layout/ScrollProgress";
@@ -19,7 +18,6 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   useLenis();
   const mainRef = useRef(null);
-  const [sceneReady, setSceneReady] = useState(false);
   const journeyRef = useRef({ progress: 0 });
   const dragRef = useRef({
     isDragging: false,
@@ -49,12 +47,10 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <SpacePreloader sceneReady={sceneReady} />
       <TargetCursor />
       <SpaceScene
         journeyRef={journeyRef}
         dragRef={dragRef}
-        onSceneReady={() => setSceneReady(true)}
       />
       <ScrollProgress />
       <a className="skip-link" href="#main-content">

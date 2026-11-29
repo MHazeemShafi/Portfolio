@@ -1,6 +1,6 @@
-/* ==========================================================================
-   GLOBAL.CSS — Cosmic 3D Portfolio Styles
-   Hazeem Shafi — Deep Space Editorial
+﻿/* ==========================================================================
+   GLOBAL.CSS â€” Cosmic 3D Portfolio Styles
+   Hazeem Shafi â€” Deep Space Editorial
    ========================================================================== */
 
 *,
@@ -427,7 +427,7 @@ ol {
 }
 
 /* ================================================================
-   HERO — 3D EARTH IN PERSISTENT SPACE SCENE
+   HERO â€” 3D EARTH IN PERSISTENT SPACE SCENE
    ================================================================ */
 .hero {
   position: relative;
@@ -577,7 +577,7 @@ ol {
 }
 
 /* ================================================================
-   PROJECTS — PLANETS ONLY (NO SCREENSHOTS, NO MODALS)
+   PROJECTS â€” PLANETS ONLY (NO SCREENSHOTS, NO MODALS)
    ================================================================ */
 .projects-stage {
   position: relative;
@@ -624,7 +624,7 @@ ol {
 
 /* ----------------------------------------------------------------
    PLANET HOVER CARD
-   Portal card — position: fixed, coordinates set via inline style
+   Portal card â€” position: fixed, coordinates set via inline style
    from screen-space projection. No canvas-boundary clipping.
    ---------------------------------------------------------------- */
 .planet-hover-card {
@@ -656,7 +656,7 @@ ol {
   max-height: none;
 }
 
-/* Portal variant — fixed positioning, coordinates fully inline */
+/* Portal variant â€” fixed positioning, coordinates fully inline */
 .planet-hover-card--portal {
   position: fixed !important;
   top: 0;
@@ -871,7 +871,7 @@ ol {
 }
 
 /* ================================================================
-   SKILLS — INTERACTIVE TYPOGRAPHY CONSTELLATION
+   SKILLS â€” INTERACTIVE TYPOGRAPHY CONSTELLATION
    ================================================================ */
 .skills-controls-right {
   display: flex;
@@ -1183,134 +1183,3 @@ ol {
   }
 }
 
-/* ================================================================
-   CINEMATIC SPACE PRELOADER
-   ================================================================ */
-.space-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: linear-gradient(180deg, #020308 0%, #040814 52%, #081229 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding-bottom: clamp(4.5rem, 14vh, 8.5rem);
-  overflow: hidden;
-  opacity: 1;
-  transition: opacity 460ms var(--ease-out);
-}
-
-.space-preloader.is-fading {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.preloader-stars {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.preloader-noise {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
-  background-size: 16px 16px;
-}
-
-.preloader-rocket-wrap {
-  position: absolute;
-  left: 77%;
-  top: 46%;
-  width: clamp(48px, 6vw, 72px);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  will-change: transform;
-}
-
-.preloader-rocket-wrap.is-launching {
-  animation: rocket-liftoff 680ms cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
-}
-
-.preloader-rocket-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 8px 22px rgba(249, 115, 22, 0.25));
-}
-
-.preloader-rocket-flame {
-  transform-origin: 40px 128px;
-  animation: flame-flicker 110ms ease-in-out infinite alternate;
-}
-
-.preloader-rocket-core {
-  transform-origin: 40px 128px;
-  animation: flame-flicker 90ms ease-in-out infinite alternate-reverse;
-}
-
-@keyframes flame-flicker {
-  from {
-    transform: scaleY(0.92) scaleX(0.96);
-    opacity: 0.88;
-  }
-  to {
-    transform: scaleY(1.12) scaleX(1.04);
-    opacity: 1;
-  }
-}
-
-@keyframes rocket-liftoff {
-  0% {
-    transform: translate(-50%, -50%);
-  }
-  100% {
-    transform: translate(-50%, -135vh);
-  }
-}
-
-.preloader-hud {
-  position: relative;
-  z-index: 2;
-  width: min(320px, 82vw);
-  text-align: center;
-}
-
-.preloader-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4vw, 2.75rem);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-  margin-bottom: 1.25rem;
-}
-
-.preloader-bar-track {
-  width: 100%;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.preloader-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #7eb6ff, #f4f6fb);
-  transition: width 120ms linear;
-}
-
-.preloader-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  color: var(--text-secondary);
-}

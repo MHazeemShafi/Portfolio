@@ -52,7 +52,7 @@ function ForwardCameraRig({ journeyRef }) {
   return null;
 }
 
-export default function SpaceScene({ journeyRef, dragRef, onSceneReady }) {
+export default function SpaceScene({ journeyRef, dragRef }) {
   const [webgl, setWebgl] = useState(() => isWebGLAvailable());
   const [reduced] = useState(() => prefersReducedMotion());
   const [viewport, setViewport] = useState(() =>
@@ -64,12 +64,6 @@ export default function SpaceScene({ journeyRef, dragRef, onSceneReady }) {
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
   }, []);
-
-  useEffect(() => {
-    if (!webgl) {
-      onSceneReady?.();
-    }
-  }, [webgl, onSceneReady]);
 
   if (!webgl) {
     return (
@@ -98,7 +92,6 @@ export default function SpaceScene({ journeyRef, dragRef, onSceneReady }) {
             e.preventDefault();
             setWebgl(false);
           });
-          onSceneReady?.();
         }}
       >
         <ambientLight intensity={0.22} color="#9bb8ff" />
