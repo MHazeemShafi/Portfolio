@@ -1,11 +1,32 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SKILL_CATEGORIES, skillsData } from "../../data/skills";
+import { prefersReducedMotion } from "../../utils/webgl";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SkillsScene = lazy(() => import("../../scenes/SkillsScene"));
 
 export default function Skills() {
+  const sectionRef = useRef(null);
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [listMode, setListMode] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".skills-section .section-header-row, .skills-filters, .skills-stage", {
+        y: 18,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".skills-section", start: "top 84%", once: true },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
 
   const visibleSkills =
     activeCategory === "ALL"
@@ -13,7 +34,7 @@ export default function Skills() {
       : skillsData.filter((s) => s.category === activeCategory);
 
   return (
-    <section id="skills" className="section skills-section" aria-labelledby="skills-heading">
+    <section id="skills" className="section skills-section" ref={sectionRef} aria-labelledby="skills-heading">
       <div className="container">
         <div className="section-header-row">
           <div>

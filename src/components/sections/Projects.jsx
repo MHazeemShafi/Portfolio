@@ -1,11 +1,33 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects } from "../../data/projects";
+import { prefersReducedMotion } from "../../utils/webgl";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ProjectScene = lazy(() => import("../../scenes/ProjectScene"));
 
 export default function Projects() {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".projects-section .section-header-row, .projects-stage", {
+        y: 20,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.12,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".projects-section", start: "top 84%", once: true },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="projects" className="section projects-section" aria-labelledby="projects-heading">
+    <section id="projects" className="section projects-section" ref={sectionRef} aria-labelledby="projects-heading">
       <div className="container">
         <div className="section-header-row">
           <div>

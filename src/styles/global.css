@@ -157,6 +157,34 @@ ol {
   background: var(--bg-space);
 }
 
+/* Coordinated initial page reveal (Stages 4 & 5) */
+.app-shell .hero-title {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.85s var(--ease-out),
+    transform 0.85s var(--ease-out);
+  will-change: opacity, transform;
+}
+.app-shell.is-name-revealed .hero-title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.app-shell .nav,
+.app-shell .scroll-progress,
+.app-shell .hero-scroll-indicator,
+.app-shell .main-content > .section {
+  opacity: 0;
+  transition: opacity 0.75s var(--ease-out);
+}
+.app-shell.is-ui-revealed .nav,
+.app-shell.is-ui-revealed .scroll-progress,
+.app-shell.is-ui-revealed .hero-scroll-indicator,
+.app-shell.is-ui-revealed .main-content > .section {
+  opacity: 1;
+}
+
 .space-bg {
   position: fixed;
   inset: 0;
@@ -1326,6 +1354,14 @@ ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-shell .hero-title,
+  .app-shell .nav,
+  .app-shell .scroll-progress,
+  .app-shell .hero-scroll-indicator,
+  .app-shell .main-content > .section {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   *,
   *::before,
   *::after {

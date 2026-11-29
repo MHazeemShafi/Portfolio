@@ -28,10 +28,12 @@ export default function EarthGlobe({
   scale = 2.75,
   reduced = false,
   dragRef,
+  revealRef,
 }) {
   const groupRef = useRef(null);
   const earthRef = useRef(null);
   const cloudsRef = useRef(null);
+  const atmosRef = useRef(null);
 
   const [colorMap, normalMap, specularMap, cloudsMap] = useTexture([
     "/textures/earth/earth_atmos_2048.jpg",
@@ -66,7 +68,19 @@ export default function EarthGlobe({
 
     // Earth remains fixed at its original world position [0, -2.95, 0].
     // Once the camera flies forward past z = -3.1, Earth is completely behind the camera.
-    groupRef.current.visible = state.camera.position.z > position[2] - 3.1;
+    const earthReveal = revealRef?.current?.earth ?? 1;
+    groupRef.current.visible = earthReveal > 0.002 && state.camera.position.z > position[2] - 3.1;
+
+    if (earthRef.current.material) {
+      earthRef.current.material.opacity = earthReveal;
+      earthRef.current.material.transparent = earthReveal < 0.999;
+    }
+    if (cloudsRef.current.material) {
+      cloudsRef.current.material.opacity = 0.34 * earthReveal;
+    }
+    if (atmosRef.current?.material?.uniforms?.uOpacity) {
+      atmosRef.current.material.uniforms.uOpacity.value = 0.34 * earthReveal;
+    }
 
     if (dragRef?.current) {
       const d = dragRef.current;
@@ -110,6 +124,8 @@ export default function EarthGlobe({
           specularMap={specularMap}
           specular={new THREE.Color("#2b4a78")}
           shininess={14}
+          transparent
+          opacity={0}
         />
       </mesh>
 
@@ -126,7 +142,7 @@ export default function EarthGlobe({
       </mesh>
 
       {/* Restrained atmospheric limb */}
-      <mesh scale={1.032} material={atmosMaterial}>
+      <mesh ref={atmosRef} scale={1.032} material={atmosMaterial}>
         <sphereGeometry args={[1, 48, 48]} />
       </mesh>
     </group>

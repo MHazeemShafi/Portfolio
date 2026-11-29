@@ -1,7 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prefersReducedMotion } from "../../utils/webgl";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function Contact() {
+  const sectionRef = useRef(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.from(".final-scene-inner > *", {
+        y: 18,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".final-scene", start: "top 84%", once: true },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
 
   const copyEmail = async () => {
     try {
@@ -14,7 +35,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="section final-scene" aria-labelledby="contact-heading">
+    <section id="contact" className="section final-scene" ref={sectionRef} aria-labelledby="contact-heading">
       <div className="container final-scene-inner">
         <div className="final-orbit-ring" aria-hidden="true" />
 
