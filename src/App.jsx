@@ -6,10 +6,9 @@ import Ticker from "./components/layout/Ticker";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Projects from "./components/sections/Projects";
-import Capabilities from "./components/sections/Capabilities";
-import Process from "./components/sections/Process";
-import Recognition from "./components/sections/Recognition";
-import FAQ from "./components/sections/FAQ";
+import Skills from "./components/sections/Skills";
+import Achievements from "./components/sections/Achievements";
+import Certificates from "./components/sections/Certificates";
 import Contact from "./components/sections/Contact";
 
 export default function App() {
@@ -18,19 +17,16 @@ export default function App() {
   return (
     <div className="app-shell">
       <ScrollProgress />
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
       <main id="main-content">
         <Hero />
         <Ticker />
-        <About />
         <Projects />
-        <Capabilities />
-        <Process />
-        <Recognition />
-        <FAQ />
+        <About />
+        <Skills />
+        <Achievements />
+        <Certificates />
         <Contact />
       </main>
       <Footer />
