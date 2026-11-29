@@ -52,7 +52,7 @@ function ForwardCameraRig({ journeyRef }) {
   return null;
 }
 
-export default function SpaceScene({ journeyRef, dragRef }) {
+export default function SpaceScene({ journeyRef, dragRef, onSceneReady }) {
   const [webgl, setWebgl] = useState(() => isWebGLAvailable());
   const [reduced] = useState(() => prefersReducedMotion());
   const [viewport, setViewport] = useState(() =>
@@ -64,6 +64,12 @@ export default function SpaceScene({ journeyRef, dragRef }) {
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  useEffect(() => {
+    if (!webgl) {
+      onSceneReady?.();
+    }
+  }, [webgl, onSceneReady]);
 
   if (!webgl) {
     return (
@@ -92,6 +98,7 @@ export default function SpaceScene({ journeyRef, dragRef }) {
             e.preventDefault();
             setWebgl(false);
           });
+          onSceneReady?.();
         }}
       >
         <ambientLight intensity={0.22} color="#9bb8ff" />
@@ -101,7 +108,7 @@ export default function SpaceScene({ journeyRef, dragRef }) {
         <ForwardCameraRig journeyRef={journeyRef} />
 
         <Suspense fallback={null}>
-          <Starfield count={isMobile ? 1100 : 3200} reduced={reduced} />
+          <Starfield count={isMobile ? 1200 : 3200} reduced={reduced} />
           <AmbientSpaceEvents reduced={reduced} />
           <EarthGlobe
             position={earthPos}

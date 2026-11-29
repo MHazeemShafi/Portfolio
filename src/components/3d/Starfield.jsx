@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
+const CORRIDOR_DEPTH = 160.0;
+const FRONT_OFFSET = 12.0;
+
 const VERTEX_SHADER = /* glsl */ `
   attribute float aSize;
   attribute float aPhase;
@@ -14,16 +17,25 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uPixelRatio;
   uniform float uReduced;
+  uniform float uCameraZ;
 
   void main() {
     vColor = aColor;
-    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+
+    vec3 pos = position;
+    // Seamless infinite Z-corridor wrapping relative to forward camera position
+    float relZ = mod(pos.z - uCameraZ - ${FRONT_OFFSET.toFixed(1)}, ${CORRIDOR_DEPTH.toFixed(1)}) + ${FRONT_OFFSET.toFixed(1)} - ${CORRIDOR_DEPTH.toFixed(1)};
+    pos.z = uCameraZ + relZ;
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
     float twinkle = uReduced > 0.5
       ? 0.85
       : 0.72 + 0.28 * sin(uTime * aSpeed + aPhase);
-    vAlpha = twinkle;
+    // Smooth fade-in at far corridor edge so stars never pop in
+    float farFade = smoothstep(-148.0, -108.0, relZ);
+    vAlpha = twinkle * farFade;
 
     gl_PointSize = aSize * uPixelRatio * (180.0 / max(-mvPosition.z, 1.0));
   }
@@ -56,12 +68,13 @@ function createStarAttributes(count) {
 
   for (let i = 0; i < count; i++) {
     const i3 = i * 3;
-    // Deep corridor spanning the entire forward flight path (z: +24 to -156)
     const angle = Math.random() * Math.PI * 2;
-    const radial = 6 + Math.random() * 84;
+    // 22% near-corridor stars for crisp forward parallax, 78% mid-to-deep stars
+    const isNear = i % 5 === 0;
+    const radial = isNear ? 2.8 + Math.random() * 11.5 : 12 + Math.random() * 78;
     positions[i3] = Math.cos(angle) * radial;
     positions[i3 + 1] = Math.sin(angle) * radial;
-    positions[i3 + 2] = 24 - Math.random() * 180;
+    positions[i3 + 2] = FRONT_OFFSET - Math.random() * CORRIDOR_DEPTH;
 
     const roll = Math.random();
     const c = roll < 0.74 ? white : roll < 0.92 ? blue : warm;
@@ -103,6 +116,7 @@ export default function Starfield({ count = 3000, reduced = false }) {
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
         uReduced: { value: reduced ? 1.0 : 0.0 },
+        uCameraZ: { value: 5.2 },
       },
     });
 
@@ -142,10 +156,13 @@ export default function Starfield({ count = 3000, reduced = false }) {
     };
   }, [geometry, material]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!pointsRef.current || hiddenRef.current) return;
+    const mat = pointsRef.current.material;
+    if (mat?.uniforms?.uCameraZ) {
+      mat.uniforms.uCameraZ.value = state.camera.position.z;
+    }
     if (!reduced) {
-      const mat = pointsRef.current.material;
       if (mat?.uniforms?.uTime) {
         mat.uniforms.uTime.value += delta;
       }
@@ -157,5 +174,5 @@ export default function Starfield({ count = 3000, reduced = false }) {
     pointsRef.current.position.y += (targetY - pointsRef.current.position.y) * 0.04;
   });
 
-  return <points ref={pointsRef} geometry={geometry} material={material} />;
+  return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
 }

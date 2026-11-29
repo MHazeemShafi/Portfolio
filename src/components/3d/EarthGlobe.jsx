@@ -17,7 +17,7 @@ const ATMOSPHERE_FRAGMENT = /* glsl */ `
   uniform float uOpacity;
 
   void main() {
-    float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
+    float intensity = pow(0.58 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 4.2);
     intensity = clamp(intensity, 0.0, 1.0);
     gl_FragColor = vec4(uColor, intensity * uOpacity);
   }
@@ -45,8 +45,8 @@ export default function EarthGlobe({
       vertexShader: ATMOSPHERE_VERTEX,
       fragmentShader: ATMOSPHERE_FRAGMENT,
       uniforms: {
-        uColor: { value: new THREE.Color("#4d8dff") },
-        uOpacity: { value: 0.72 },
+        uColor: { value: new THREE.Color("#6aa4ff") },
+        uOpacity: { value: 0.34 },
       },
       blending: THREE.AdditiveBlending,
       side: THREE.BackSide,
@@ -125,8 +125,8 @@ export default function EarthGlobe({
         />
       </mesh>
 
-      {/* Atmospheric blue rim */}
-      <mesh scale={1.065} material={atmosMaterial}>
+      {/* Restrained atmospheric limb */}
+      <mesh scale={1.032} material={atmosMaterial}>
         <sphereGeometry args={[1, 48, 48]} />
       </mesh>
     </group>

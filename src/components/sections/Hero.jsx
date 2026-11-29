@@ -11,11 +11,8 @@ export default function Hero({ dragRef }) {
     if (reduced) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".hero-badge", { y: 14, opacity: 0, duration: 0.65 })
-        .from(".hero-title", { y: 36, opacity: 0, duration: 0.9 }, "-=0.35")
-        .from(".hero-role", { y: 16, opacity: 0, duration: 0.7 }, "-=0.5")
-        .from(".hero-intro", { y: 16, opacity: 0, duration: 0.7 }, "-=0.45")
-        .from(".hero-scroll-indicator", { opacity: 0, duration: 0.6 }, "-=0.3");
+      tl.from(".hero-title", { y: 32, opacity: 0, duration: 0.9 })
+        .from(".hero-scroll-indicator", { opacity: 0, duration: 0.6 }, "-=0.35");
     }, sectionRef);
 
     return () => ctx.revert();
@@ -58,19 +55,7 @@ export default function Hero({ dragRef }) {
       onPointerLeave={onPointerUp}
     >
       <div className="container hero-content">
-        <span className="hero-badge">PERSONAL PORTFOLIO</span>
-
         <h1 className="hero-title">Hazeem Shafi</h1>
-
-        <p className="hero-role">
-          Computer Science Engineering Student | Software Developer
-        </p>
-
-        <p className="hero-intro">
-          A Computer Science Engineering student exploring artificial intelligence,
-          machine learning and full-stack development through practical software
-          projects.
-        </p>
       </div>
 
       <a
