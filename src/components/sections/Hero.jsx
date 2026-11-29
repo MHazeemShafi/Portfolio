@@ -1,42 +1,94 @@
-import AnimatedText from "../layout/AnimatedText";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function Hero() {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      tl.from(".hero-eyebrow", { y: 24, opacity: 0, duration: 0.8 })
+        .from(".hero-headline .line", { y: 60, opacity: 0, duration: 1, stagger: 0.12 }, "-=0.4")
+        .from(".hero-bio", { y: 20, opacity: 0, duration: 0.7 }, "-=0.5")
+        .from(".hero-actions .btn", { y: 20, opacity: 0, duration: 0.6, stagger: 0.1 }, "-=0.4")
+        .from(".hero-spec", { y: 20, opacity: 0, duration: 0.7 }, "-=0.6")
+        .from(".hero-scroll-hint", { opacity: 0, duration: 0.8 }, "-=0.2");
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="hero" className="nb-hero">
-      <div className="nb-container nb-hero-editorial">
-        <div className="nb-hero-meta" data-reveal="fade-up">
-          <span className="nb-section-num">01</span>
-          <span>P.A. COLLEGE OF ENGINEERING</span>
-          <span className="nb-meta-divider" aria-hidden="true">/</span>
-          <span>B.E. COMPUTER SCIENCE ENGINEERING</span>
-          <span className="nb-meta-divider" aria-hidden="true">/</span>
-          <span>2026 — 2029</span>
+    <section id="hero" className="hero" ref={sectionRef}>
+      <div className="container">
+        {/* Top bar: eyebrow + status */}
+        <div className="hero-top">
+          <div className="hero-eyebrow">
+            <div className="hero-status">
+              <span className="hero-status-dot" aria-hidden="true" />
+              <span>Available for projects</span>
+            </div>
+          </div>
+          <div className="hero-meta">
+            <span className="hero-meta-item">P.A. College of Engineering · CSE</span>
+            <span className="hero-meta-item">Mangalore, India</span>
+          </div>
         </div>
 
-        <div className="nb-hero-split">
-          <h1 className="nb-hero-title" aria-label="Mohammed Hazeem Shafi">
-            <AnimatedText text="Mohammed" mode="chars" immediate baseDelay={40} className="nb-hero-line" />
-            <AnimatedText text="Hazeem" mode="chars" immediate baseDelay={220} className="nb-hero-line" />
-            <span className="nb-hero-line nb-hero-highlight">
-              <AnimatedText text="Shafi" mode="chars" immediate baseDelay={380} />
-            </span>
+        {/* Main headline */}
+        <div className="hero-headline-wrap">
+          <h1 className="hero-headline" aria-label="Building Intelligent Digital Experiences">
+            <span className="line">BUILDING</span>
+            <span className="line">INTELLIGENT</span>
+            <em className="line hero-headline-em">DIGITAL EXPERIENCES.</em>
           </h1>
+        </div>
 
-          <aside className="nb-hero-spec" aria-label="Developer profile" data-reveal="fade-up">
-            <div className="nb-hero-spec-head">
-              <span>PROFILE</span>
-              <span>2026 — 2029</span>
+        {/* Bottom: bio + actions + spec panel */}
+        <div className="hero-bottom">
+          <div className="hero-left">
+            <p className="hero-bio">
+              Computer Science Engineering undergraduate at P.A. College of Engineering — building
+              desktop software, computer-vision systems, and browser-based web applications.
+            </p>
+            <div className="hero-actions">
+              <a className="btn btn-primary btn-arrow" href="#work">
+                View Work
+              </a>
+              <a className="btn btn-outline btn-arrow" href="#contact">
+                Get in Touch
+              </a>
             </div>
-            <dl className="nb-hero-spec-list">
-              <div className="nb-hero-spec-row">
+          </div>
+
+          {/* Spec / profile panel */}
+          <aside className="hero-spec" aria-label="Profile details">
+            <div className="hero-spec-head">
+              <span>PROFILE</span>
+              <span>2026 – 2029</span>
+            </div>
+            <dl className="hero-spec-list">
+              <div className="hero-spec-row">
                 <dt>DEGREE</dt>
                 <dd>B.E. Computer Science</dd>
               </div>
-              <div className="nb-hero-spec-row">
+              <div className="hero-spec-row">
                 <dt>YEAR</dt>
                 <dd>2nd Year Undergraduate</dd>
               </div>
-              <div className="nb-hero-spec-row">
+              <div className="hero-spec-row">
+                <dt>GITHUB</dt>
+                <dd>
+                  <a href="https://github.com/MHazeemshafi" target="_blank" rel="noreferrer">
+                    MHazeemshafi ↗
+                  </a>
+                </dd>
+              </div>
+              <div className="hero-spec-row">
                 <dt>LINKEDIN</dt>
                 <dd>
                   <a
@@ -48,15 +100,7 @@ export default function Hero() {
                   </a>
                 </dd>
               </div>
-              <div className="nb-hero-spec-row">
-                <dt>GITHUB</dt>
-                <dd>
-                  <a href="https://github.com/MHazeemshafi" target="_blank" rel="noreferrer">
-                    MHazeemshafi ↗
-                  </a>
-                </dd>
-              </div>
-              <div className="nb-hero-spec-row">
+              <div className="hero-spec-row">
                 <dt>EMAIL</dt>
                 <dd>
                   <a href="mailto:stryker461@gmail.com">stryker461@gmail.com ↗</a>
@@ -65,26 +109,12 @@ export default function Hero() {
             </dl>
           </aside>
         </div>
+      </div>
 
-        <div className="nb-hero-bottom">
-          <p className="nb-hero-intro">
-            <AnimatedText
-              text="Computer Science Engineering undergraduate at P.A. College of Engineering, building desktop software and browser-based web applications."
-              mode="words"
-              immediate
-              baseDelay={420}
-            />
-          </p>
-
-          <div className="nb-hero-actions" data-reveal="fade-up">
-            <a className="nb-btn nb-btn-red" href="#projects">
-              VIEW PROJECTS →
-            </a>
-            <a className="nb-btn nb-btn-white" href="#contact">
-              CONTACT ME →
-            </a>
-          </div>
-        </div>
+      {/* Scroll hint */}
+      <div className="hero-scroll-hint" aria-hidden="true">
+        <span className="hero-scroll-line" />
+        <span className="hero-scroll-label">SCROLL</span>
       </div>
     </section>
   );

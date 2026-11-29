@@ -1,42 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef(null);
 
   useEffect(() => {
-    let rafId = null;
+    const bar = barRef.current;
+    if (!bar) return;
 
     const update = () => {
-      const doc = document.documentElement;
-      const total = doc.scrollHeight - window.innerHeight;
-      const ratio = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0;
-      setProgress(ratio);
-      rafId = null;
+      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      const pct = scrollTop / (scrollHeight - clientHeight);
+      gsap.set(bar, { scaleX: pct });
     };
 
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(update);
-      }
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, []);
 
   return (
-    <div className="nb-scroll-progress" aria-hidden="true">
-      <div
-        className="nb-scroll-progress-bar"
-        style={{ transform: `scaleX(${progress})` }}
-      />
+    <div className="scroll-progress" aria-hidden="true">
+      <div className="scroll-progress-bar" ref={barRef} />
     </div>
   );
 }

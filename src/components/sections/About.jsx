@@ -1,46 +1,84 @@
-import AnimatedText from "../layout/AnimatedText";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const STATS = [
+  { value: "3",    label: "Projects Built" },
+  { value: "4",    label: "Certificates" },
+  { value: "2026", label: "Year Started" },
+  { value: "CSE",  label: "Discipline" },
+];
 
 export default function About() {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(".about-heading", {
+        y: 50, opacity: 0, duration: 1, ease: "power3.out",
+        scrollTrigger: { trigger: ".about-heading", start: "top 80%" },
+      });
+
+      gsap.from(".about-para", {
+        y: 30, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power3.out",
+        scrollTrigger: { trigger: ".about-body", start: "top 80%" },
+      });
+
+      gsap.from(".about-stat", {
+        y: 24, opacity: 0, duration: 0.7, stagger: 0.1, ease: "power3.out",
+        scrollTrigger: { trigger: ".about-stats", start: "top 85%" },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="nb-section nb-about" data-surface="silver">
-      <div className="nb-container">
-        <header className="nb-section-header" data-reveal="fade-up">
-          <span className="nb-section-num">02</span>
-          <h2 className="nb-section-title">
-            <AnimatedText text="About Me" mode="words" />
-          </h2>
-        </header>
+    <section id="about" className="section" ref={sectionRef}>
+      <div className="container">
+        <span className="section-label">About</span>
 
-        <div className="nb-about-layout">
-          <div className="nb-about-statement" data-reveal="from-left">
-            <p className="nb-editorial-lead">
-              I focus on writing practical software — from real-time computer vision pipelines in Python to fast, client-side utilities and data-driven interfaces on the web.
-            </p>
+        <div className="about-grid">
+          {/* Left: editorial heading */}
+          <div className="about-heading-col">
+            <h2 className="about-heading">
+              BEYOND CODE.
+              <br />
+              <em>BUILT WITH CURIOSITY.</em>
+            </h2>
           </div>
 
-          <div className="nb-about-details" data-reveal="from-right">
-            <p className="nb-editorial-body">
-              I&apos;m a 2nd-year Computer Science Engineering undergraduate at P.A. College of Engineering, Mangalore. Alongside my coursework, I build open-source projects across computer vision, browser utilities, and environmental monitoring, while participating in hackathons and technical workshops.
+          {/* Right: body paragraphs */}
+          <div className="about-body">
+            <p className="about-para">
+              I'm Mohammed Hazeem Shafi — a Computer Science Engineering undergraduate at P.A.
+              College of Engineering, Mangalore. I build things that sit at the intersection of
+              functionality and design.
             </p>
-
-            <dl className="nb-facts-strip">
-              <div className="nb-fact-row">
-                <dt>INSTITUTION</dt>
-                <dd>P.A. College of Engineering</dd>
-              </div>
-              <div className="nb-fact-row">
-                <dt>PROGRAM</dt>
-                <dd>B.E. Computer Science Engineering</dd>
-              </div>
-              <div className="nb-fact-row">
-                <dt>ACADEMIC PERIOD</dt>
-                <dd>2026 — 2029 (2nd Year)</dd>
-              </div>
-            </dl>
+            <p className="about-para">
+              My work spans browser-based tools, full-stack web platforms, and computer-vision
+              desktop applications. I'm drawn to problems that require both careful engineering and
+              a thoughtful interface.
+            </p>
+            <p className="about-para">
+              Currently exploring machine learning, real-time systems, and the architecture of
+              intelligent software — always with an eye toward what genuinely serves the user.
+            </p>
           </div>
+        </div>
+
+        {/* Stats strip */}
+        <div className="about-stats">
+          {STATS.map(({ value, label }) => (
+            <div className="about-stat" key={label}>
+              <span className="about-stat-num">{value}</span>
+              <span className="about-stat-label">{label}</span>
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
-

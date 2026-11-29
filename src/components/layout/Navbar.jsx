@@ -1,173 +1,146 @@
 import { useEffect, useRef, useState } from "react";
 
-const navItems = [
-  { id: "hero", num: "01", label: "HOME" },
-  { id: "about", num: "02", label: "ABOUT" },
-  { id: "skills", num: "03", label: "SKILLS" },
-  { id: "experience", num: "04", label: "EXPERIENCE" },
-  { id: "projects", num: "05", label: "PROJECTS" },
-  { id: "contact", num: "06", label: "CONTACT" },
+const NAV_ITEMS = [
+  { label: "Home",         id: "hero" },
+  { label: "About",        id: "about" },
+  { label: "Work",         id: "work" },
+  { label: "Capabilities", id: "capabilities" },
+  { label: "Contact",      id: "contact" },
 ];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [activeId, setActiveId] = useState("hero");
+  const [scrolled, setScrolled]   = useState(false);
+  const [menuOpen, setMenuOpen]   = useState(false);
+  const [activeId, setActiveId]   = useState("hero");
   const triggerRef = useRef(null);
-  const closeBtnRef = useRef(null);
+  const firstLinkRef = useRef(null);
 
+  /* Scrolled state */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* Active section via IntersectionObserver */
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActiveId(e.target.id);
         });
       },
       { root: null, rootMargin: "-30% 0px -55% 0px", threshold: 0 }
     );
-
-    navItems.forEach((item) => {
-      const el = document.getElementById(item.id);
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
-
     return () => observer.disconnect();
   }, []);
 
+  /* Body scroll lock & keyboard */
   useEffect(() => {
-    if (!open) return;
+    if (!menuOpen) return;
     document.body.style.overflow = "hidden";
-    closeBtnRef.current?.focus();
-
-    const onKeyDown = (e) => {
+    firstLinkRef.current?.focus();
+    const onKey = (e) => {
       if (e.key === "Escape") {
-        setOpen(false);
+        setMenuOpen(false);
         triggerRef.current?.focus();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [menuOpen]);
 
-  const handleNavigate = (e, id) => {
+  const navigate = (e, id) => {
     e.preventDefault();
-    setOpen(false);
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    setMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-
-  const activeItem = navItems.find((item) => item.id === activeId) || navItems[0];
 
   return (
     <>
-      <div className="nb-floating-controls">
-        <div className="nb-section-pill" aria-live="polite" aria-label="Current section">
-          <span className="nb-pill-num">{activeItem.num}</span>
-          <span className="nb-pill-sep">/</span>
-          <span className="nb-pill-label">{activeItem.label}</span>
-        </div>
+      <header className={`nav${scrolled ? " is-scrolled" : ""}`} role="banner">
+        <div className="nav-inner">
+          <a href="#hero" className="nav-logo" onClick={(e) => navigate(e, "hero")} aria-label="Hazeem Shafi — home">
+            Hazeem Shafi
+          </a>
 
-        <button
-          ref={triggerRef}
-          type="button"
-          className="nb-menu-trigger"
-          onClick={() => setOpen(true)}
-          aria-expanded={open}
-          aria-controls="site-nav-overlay"
-          aria-label="Open navigation menu"
-          data-cursor="MENU"
-        >
-          <span className="nb-menu-bars" aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          <span>MENU</span>
-        </button>
-      </div>
-
-      <div
-        id="site-nav-overlay"
-        className={`nb-nav-overlay${open ? " is-open" : ""}`}
-        aria-hidden={!open}
-        data-surface="midnight"
-      >
-        <div className="nb-nav-overlay-inner">
-          <div className="nb-nav-overlay-top">
-            <span className="nb-nav-owner">Mohammed Hazeem Shafi</span>
-            <button
-              ref={closeBtnRef}
-              type="button"
-              className="nb-btn nb-btn-red"
-              onClick={() => {
-                setOpen(false);
-                triggerRef.current?.focus();
-              }}
-              tabIndex={open ? 0 : -1}
-              aria-label="Close navigation menu"
-            >
-              CLOSE ✕
-            </button>
-          </div>
-
-          <nav className="nb-nav-list" aria-label="Primary navigation">
-            {navItems.map((item, idx) => (
+          <nav className="nav-links" aria-label="Primary navigation">
+            {NAV_ITEMS.map(({ label, id }) => (
               <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`nb-nav-link${activeId === item.id ? " is-current" : ""}`}
-                style={{ "--link-idx": idx }}
-                onClick={(e) => handleNavigate(e, item.id)}
-                tabIndex={open ? 0 : -1}
-                aria-current={activeId === item.id ? "page" : undefined}
-                data-cursor="GO"
+                key={id}
+                href={`#${id}`}
+                className={`nav-link${activeId === id ? " is-active" : ""}`}
+                onClick={(e) => navigate(e, id)}
+                aria-current={activeId === id ? "page" : undefined}
               >
-                <span className="nb-nav-num">{item.num}</span>
-                <span className="nb-nav-text">{item.label}</span>
-                <span className="nb-nav-arrow" aria-hidden="true">
-                  →
-                </span>
+                {label}
               </a>
             ))}
           </nav>
 
-          <div className="nb-nav-overlay-foot">
-            <a
-              href="mailto:stryker461@gmail.com"
-              tabIndex={open ? 0 : -1}
-              data-cursor="MAIL"
-            >
-              stryker461@gmail.com
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <a href="#contact" className="btn btn-outline nav-cta" onClick={(e) => navigate(e, "contact")}
+               style={{ display: "none" }}
+               id="nav-cta-desktop">
+              Get in touch
             </a>
-            <div className="nb-nav-socials">
-              <a
-                href="https://github.com/MHazeemshafi"
-                target="_blank"
-                rel="noreferrer"
-                tabIndex={open ? 0 : -1}
-                data-cursor="OPEN"
-              >
-                GITHUB ↗
-              </a>
-              <a
-                href="https://in.linkedin.com/in/mohammed-hazeem-shafi-b06aa9386"
-                target="_blank"
-                rel="noreferrer"
-                tabIndex={open ? 0 : -1}
-                data-cursor="OPEN"
-              >
-                LINKEDIN ↗
-              </a>
-            </div>
+            <button
+              ref={triggerRef}
+              className={`nav-trigger${menuOpen ? " is-open" : ""}`}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile overlay */}
+      <div
+        id="mobile-nav"
+        className={`nav-overlay${menuOpen ? " is-open" : ""}`}
+        aria-hidden={!menuOpen}
+      >
+        <nav className="nav-overlay-links" aria-label="Mobile navigation">
+          {NAV_ITEMS.map(({ label, id }, i) => (
+            <a
+              key={id}
+              ref={i === 0 ? firstLinkRef : undefined}
+              href={`#${id}`}
+              className="nav-overlay-link"
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={(e) => navigate(e, id)}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="nav-overlay-foot">
+          <div className="nav-overlay-socials">
+            <a href="https://github.com/MHazeemshafi" target="_blank" rel="noreferrer" tabIndex={menuOpen ? 0 : -1}>
+              GitHub
+            </a>
+            <a href="https://in.linkedin.com/in/mohammed-hazeem-shafi-b06aa9386" target="_blank" rel="noreferrer" tabIndex={menuOpen ? 0 : -1}>
+              LinkedIn
+            </a>
+            <a href="mailto:stryker461@gmail.com" tabIndex={menuOpen ? 0 : -1}>
+              Email
+            </a>
           </div>
         </div>
       </div>
     </>
   );
 }
-

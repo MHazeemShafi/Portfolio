@@ -1,74 +1,58 @@
 import { useState } from "react";
-import AnimatedText from "../layout/AnimatedText";
-
-const email = "stryker461@gmail.com";
 
 export default function Contact() {
-  const [feedback, setFeedback] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  async function copyEmail() {
+  const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(email);
-      setFeedback("Email copied to clipboard.");
+      await navigator.clipboard.writeText("stryker461@gmail.com");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      setFeedback("Copy unavailable in this browser.");
+      window.location.href = "mailto:stryker461@gmail.com";
     }
-  }
+  };
 
   return (
-    <section id="contact" className="nb-section nb-contact">
-      <div className="nb-container nb-contact-layout">
-        <div className="nb-contact-lead" data-reveal="from-left">
-          <header className="nb-section-header">
-            <span className="nb-section-num">06</span>
-            <h2 className="nb-section-title">
-              <AnimatedText text="Get In Touch" mode="words" />
-            </h2>
-          </header>
-
-          <p className="nb-contact-copy">
-            Open to discussing software development, computer-vision tools, and web engineering projects.
+    <section id="contact" className="section section--sm">
+      <div className="container">
+        <div className="contact-wrap">
+          <span className="section-label">Contact</span>
+          <h2 className="contact-heading">
+            LET&apos;S BUILD
+            <br />
+            <em>SOMETHING MEANINGFUL.</em>
+          </h2>
+          <p className="contact-sub">
+            Open to internships, collaborative software projects, and conversations around AI,
+            computer vision, and web engineering.
           </p>
-        </div>
-
-        <div className="nb-contact-panel" data-reveal="from-right">
-          <span className="nb-contact-kicker">DIRECT EMAIL</span>
-          <a className="nb-contact-email" href={`mailto:${email}`}>
-            {email}
+          <a className="contact-email" href="mailto:stryker461@gmail.com">
+            stryker461@gmail.com
           </a>
-
-          <div className="nb-contact-actions">
-            <button
-              type="button"
-              className="nb-btn nb-btn-red"
-              onClick={copyEmail}
-            >
-              COPY EMAIL
-            </button>
+          <div className="contact-links">
             <a
-              className="nb-btn nb-btn-black"
+              className="btn btn-primary"
               href="https://github.com/MHazeemshafi"
               target="_blank"
               rel="noreferrer"
             >
-              GITHUB ↗
+              GitHub ↗
             </a>
             <a
-              className="nb-btn nb-btn-white"
+              className="btn btn-outline"
               href="https://in.linkedin.com/in/mohammed-hazeem-shafi-b06aa9386"
               target="_blank"
               rel="noreferrer"
             >
-              LINKEDIN ↗
+              LinkedIn ↗
             </a>
+            <button type="button" className="btn btn-outline" onClick={copyEmail}>
+              {copied ? "Email Copied ✓" : "Copy Email"}
+            </button>
           </div>
-
-          <p className="nb-copy-feedback" aria-live="polite">
-            {feedback}
-          </p>
         </div>
       </div>
     </section>
   );
 }
-

@@ -1,188 +1,105 @@
-import { useEffect, useRef, useState } from "react";
-import AnimatedText from "../layout/AnimatedText";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects } from "../../data/projects";
-import airmeshImg from "../../assets/projects/airmesh.png";
-import pixelshrinkImg from "../../assets/projects/pixelshrink.png";
-import nexsightImg from "../../assets/projects/nexsight.png";
+import airmesh from "../../assets/projects/airmesh.png";
+import pixelshrink from "../../assets/projects/pixelshrink.png";
+import nexsight from "../../assets/projects/nexsight.png";
 
-const projectImages = {
-  AIRMESH: airmeshImg,
-  PixelShrink: pixelshrinkImg,
-  NexSight: nexsightImg,
-};
+gsap.registerPlugin(ScrollTrigger);
 
-const categories = ["All", "Web Platform", "Web Utility", "Computer Vision"];
+const IMAGES = { AIRMESH: airmesh, PixelShrink: pixelshrink, NexSight: nexsight };
 
 export default function Projects() {
-  const [filter, setFilter] = useState("All");
-  const [previewProject, setPreviewProject] = useState(null);
-  const showcaseRef = useRef(null);
-
-  const visibleProjects = projects.filter(
-    (project) => filter === "All" || project.category === filter
-  );
-
-  // Ensure filtered/newly mounted project entries reveal reliably
-  useEffect(() => {
-    const container = showcaseRef.current;
-    if (!container) return;
-    const nodes = container.querySelectorAll("[data-reveal]");
-    const raf = requestAnimationFrame(() => {
-      nodes.forEach((el) => el.classList.add("is-revealed"));
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [filter]);
+  const sectionRef = useRef(null);
 
   useEffect(() => {
-    if (!previewProject) return;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setPreviewProject(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [previewProject]);
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray(".project-item").forEach((item) => {
+        gsap.from(item, {
+          y: 40, opacity: 0, duration: 0.9, ease: "power3.out",
+          scrollTrigger: { trigger: item, start: "top 85%", once: true },
+        });
+
+        // Clip-path image reveal
+        const img = item.querySelector(".project-item-img");
+        if (img) {
+          gsap.from(img, {
+            clipPath: "inset(0 100% 0 0)",
+            duration: 1.1, ease: "power3.inOut",
+            scrollTrigger: { trigger: item, start: "top 80%", once: true },
+          });
+        }
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section id="projects" className="nb-section nb-projects" data-surface="silver">
-      <div className="nb-container">
-        <div className="nb-projects-top" data-reveal="fade-up">
-          <header className="nb-section-header">
-            <span className="nb-section-num">05</span>
-            <h2 className="nb-section-title">
-              <AnimatedText text="Selected Projects" mode="words" />
-            </h2>
-          </header>
-
-          <div className="nb-filter-bar" role="group" aria-label="Filter projects by category">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`nb-filter-pill${filter === cat ? " is-active" : ""}`}
-                aria-pressed={filter === cat}
-                onClick={() => setFilter(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+    <section id="work" className="section" ref={sectionRef}>
+      <div className="container">
+        <div className="section-header">
+          <span className="section-label">Selected Work</span>
+          <h2 className="section-title">Projects</h2>
         </div>
 
-        <div className="nb-projects-showcase" ref={showcaseRef}>
-          {visibleProjects.map((project, idx) => {
-            const layoutClass =
-              idx % 3 === 0
-                ? "is-layout-wide"
-                : idx % 3 === 1
-                  ? "is-layout-reverse"
-                  : "is-layout-offset";
+        <div className="projects-list">
+          {projects.map((project) => (
+            <article className="project-item" key={project.name}>
+              {/* Number */}
+              <span className="project-item-num index-num">{project.number}</span>
 
-            return (
-              <article
-                key={project.name}
-                className={`nb-project-entry ${layoutClass} is-revealed`}
-              >
-                <div className="nb-project-media">
-                  <div className="nb-project-meta-bar">
-                    <span className="nb-idx-badge">{project.number}</span>
-                    <span className="nb-project-cat">{project.category}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="nb-project-frame"
-                    onClick={() => setPreviewProject(project)}
-                    aria-label={`Inspect preview of ${project.name}`}
-                  >
-                    <img
-                      src={projectImages[project.name]}
-                      alt={`Screenshot of ${project.name}`}
-                    />
-                  </button>
+              {/* Info column */}
+              <div className="project-item-info">
+                <div className="project-item-top">
+                  <h3 className="project-item-title">{project.name}</h3>
+                  <span className="project-item-category tag">{project.category}</span>
                 </div>
-
-                <div className="nb-project-content">
-                  <h3 className="nb-project-name">{project.name}</h3>
-                  <p className="nb-project-desc">{project.description}</p>
-
-                  <ul className="nb-project-features">
-                    {project.features.map((feat) => (
-                      <li key={feat}>{feat}</li>
-                    ))}
-                  </ul>
-
-                  <div className="nb-project-tech">
-                    {project.technologies.map((tech) => (
-                      <span className="nb-tech-label" key={tech}>
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="nb-project-links">
+                <p className="project-item-desc">{project.description}</p>
+                <ul className="project-item-tags">
+                  {project.technologies.map((tech) => (
+                    <li className="tag" key={tech}>{tech}</li>
+                  ))}
+                </ul>
+                <div className="project-item-links">
+                  <a
+                    href={project.repository}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-outline btn-sm"
+                  >
+                    GitHub ↗
+                  </a>
+                  {project.live && (
                     <a
-                      className="nb-btn nb-btn-black"
-                      href={project.repository}
+                      href={project.live}
                       target="_blank"
                       rel="noreferrer"
+                      className="btn btn-primary btn-sm"
                     >
-                      GITHUB ↗
+                      Live ↗
                     </a>
-                    {project.live && (
-                      <a
-                        className="nb-btn nb-btn-red"
-                        href={project.live}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        LIVE WEBSITE ↗
-                      </a>
-                    )}
-                  </div>
+                  )}
                 </div>
-              </article>
-            );
-          })}
+              </div>
+
+              {/* Media */}
+              {IMAGES[project.name] && (
+                <div className="project-item-media">
+                  <img
+                    className="project-item-img"
+                    src={IMAGES[project.name]}
+                    alt={project.name + " screenshot"}
+                    loading="lazy"
+                    style={{ clipPath: "inset(0 0% 0 0)" }}
+                  />
+                </div>
+              )}
+            </article>
+          ))}
         </div>
       </div>
-
-      {previewProject && (
-        <div
-          className="nb-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${previewProject.name} preview`}
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setPreviewProject(null);
-          }}
-        >
-          <div className="nb-modal-dialog">
-            <div className="nb-modal-head">
-              <div>
-                <span className="nb-modal-kicker">
-                  PROJECT {previewProject.number} · {previewProject.category}
-                </span>
-                <h3>{previewProject.name}</h3>
-              </div>
-              <button
-                type="button"
-                className="nb-btn nb-btn-red"
-                onClick={() => setPreviewProject(null)}
-                autoFocus
-              >
-                CLOSE ✕
-              </button>
-            </div>
-            <div className="nb-modal-body">
-              <img
-                src={projectImages[previewProject.name]}
-                alt={`Large preview of ${previewProject.name}`}
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
-
