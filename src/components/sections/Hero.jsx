@@ -1,45 +1,26 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "../../utils/webgl";
 
-gsap.registerPlugin(ScrollTrigger);
-
-export default function Hero({ transitionRef, dragRef }) {
+export default function Hero({ dragRef }) {
   const sectionRef = useRef(null);
   const lastPointerRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
+    if (reduced) return;
     const ctx = gsap.context(() => {
-      if (!reduced) {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from(".hero-badge", { y: 14, opacity: 0, duration: 0.65 })
-          .from(".hero-title", { y: 36, opacity: 0, duration: 0.9 }, "-=0.35")
-          .from(".hero-role", { y: 16, opacity: 0, duration: 0.7 }, "-=0.5")
-          .from(".hero-intro", { y: 16, opacity: 0, duration: 0.7 }, "-=0.45")
-          .from(".hero-scroll-indicator", { opacity: 0, duration: 0.6 }, "-=0.3");
-      }
-
-      // Scroll-past Earth timeline: Earth moves upwards and exits the viewport as user scrolls past Hero
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.5,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          if (transitionRef?.current) {
-            transitionRef.current.progress = self.progress;
-          }
-        },
-      });
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".hero-badge", { y: 14, opacity: 0, duration: 0.65 })
+        .from(".hero-title", { y: 36, opacity: 0, duration: 0.9 }, "-=0.35")
+        .from(".hero-role", { y: 16, opacity: 0, duration: 0.7 }, "-=0.5")
+        .from(".hero-intro", { y: 16, opacity: 0, duration: 0.7 }, "-=0.45")
+        .from(".hero-scroll-indicator", { opacity: 0, duration: 0.6 }, "-=0.3");
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [transitionRef]);
+  }, []);
 
-  // Allow mouse/touch horizontal drag on Hero to rotate Earth without blocking vertical scroll
   const onPointerDown = (e) => {
     if (!dragRef?.current) return;
     if (e.target.closest("a, button")) return;

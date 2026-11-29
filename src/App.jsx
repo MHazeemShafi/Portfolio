@@ -1,4 +1,6 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "./hooks/useLenis";
 import SpaceScene from "./scenes/SpaceScene";
 import TargetCursor from "./components/ui/TargetCursor";
@@ -11,9 +13,12 @@ import Education from "./components/sections/Education";
 import Skills from "./components/sections/Skills";
 import Contact from "./components/sections/Contact";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function App() {
   useLenis();
-  const transitionRef = useRef({ progress: 0 });
+  const mainRef = useRef(null);
+  const journeyRef = useRef({ progress: 0 });
   const dragRef = useRef({
     isDragging: false,
     deltaX: 0,
@@ -22,17 +27,35 @@ export default function App() {
     velY: 0,
   });
 
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+
+    const trigger = ScrollTrigger.create({
+      trigger: el,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        journeyRef.current.progress = self.progress;
+      },
+    });
+
+    return () => trigger.kill();
+  }, []);
+
   return (
     <div className="app-shell">
       <TargetCursor />
-      <SpaceScene transitionRef={transitionRef} dragRef={dragRef} />
+      <SpaceScene journeyRef={journeyRef} dragRef={dragRef} />
       <ScrollProgress />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
       <Navbar />
-      <main id="main-content" className="main-content">
-        <Hero transitionRef={transitionRef} dragRef={dragRef} />
+      <main id="main-content" className="main-content" ref={mainRef}>
+        <Hero dragRef={dragRef} />
         <About />
         <Projects />
         <Education />

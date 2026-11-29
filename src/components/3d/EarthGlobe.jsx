@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import Satellite from "./Satellite";
 
 const ATMOSPHERE_VERTEX = /* glsl */ `
   varying vec3 vNormal;
@@ -25,10 +24,9 @@ const ATMOSPHERE_FRAGMENT = /* glsl */ `
 `;
 
 export default function EarthGlobe({
-  basePosition = [0, -2.35, 0],
-  baseScale = 2.4,
+  position = [3.6, -1.35, -3.5],
+  scale = 2.15,
   reduced = false,
-  transitionRef,
   dragRef,
 }) {
   const groupRef = useRef(null);
@@ -48,7 +46,7 @@ export default function EarthGlobe({
       fragmentShader: ATMOSPHERE_FRAGMENT,
       uniforms: {
         uColor: { value: new THREE.Color("#4d8dff") },
-        uOpacity: { value: 0.7 },
+        uOpacity: { value: 0.72 },
       },
       blending: THREE.AdditiveBlending,
       side: THREE.BackSide,
@@ -63,18 +61,14 @@ export default function EarthGlobe({
     };
   }, [atmosMaterial]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!earthRef.current || !cloudsRef.current || !groupRef.current) return;
 
-    const p = transitionRef?.current?.progress ?? 0;
+    // Earth sits fixed in 3D space; once the camera advances past it (z < earth.z - 2.6),
+    // it is completely behind the camera and hidden from view.
+    const camZ = state.camera.position.z;
+    groupRef.current.visible = camZ > position[2] - 2.6;
 
-    // Users scroll PAST Earth: it moves smoothly UPWARDS and exits the top of the viewport.
-    // Camera stays completely outside the planetary geometry at all times.
-    const exitY = basePosition[1] + p * 8.4;
-    groupRef.current.position.y = exitY;
-    groupRef.current.visible = p < 0.99;
-
-    // Interactive drag rotation + smooth momentum + subtle idle rotation
     if (dragRef?.current) {
       const d = dragRef.current;
       if (!d.isDragging) {
@@ -106,7 +100,7 @@ export default function EarthGlobe({
   });
 
   return (
-    <group ref={groupRef} position={basePosition} scale={baseScale} rotation={[0.18, -1.1, 0.08]}>
+    <group ref={groupRef} position={position} scale={scale} rotation={[0.16, -0.95, 0.08]}>
       {/* Earth surface */}
       <mesh ref={earthRef}>
         <sphereGeometry args={[1, 64, 64]} />
@@ -136,9 +130,6 @@ export default function EarthGlobe({
       <mesh scale={1.065} material={atmosMaterial}>
         <sphereGeometry args={[1, 48, 48]} />
       </mesh>
-
-      {/* Orbiting satellite travels with Earth as user scrolls past */}
-      <Satellite reduced={reduced} center={[0, 0, 0]} orbitRadius={1.22} />
     </group>
   );
 }

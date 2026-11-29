@@ -56,13 +56,12 @@ function createStarAttributes(count) {
 
   for (let i = 0; i < count; i++) {
     const i3 = i * 3;
-    const r = 24 + Math.random() * 105;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-
-    positions[i3] = r * Math.sin(phi) * Math.cos(theta);
-    positions[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    positions[i3 + 2] = r * Math.cos(phi) - 22;
+    // Deep corridor spanning the entire forward flight path (z: +24 to -156)
+    const angle = Math.random() * Math.PI * 2;
+    const radial = 6 + Math.random() * 84;
+    positions[i3] = Math.cos(angle) * radial;
+    positions[i3 + 1] = Math.sin(angle) * radial;
+    positions[i3 + 2] = 24 - Math.random() * 180;
 
     const roll = Math.random();
     const c = roll < 0.74 ? white : roll < 0.92 ? blue : warm;
@@ -82,7 +81,6 @@ function createStarAttributes(count) {
 
 export default function Starfield({ count = 3000, reduced = false }) {
   const pointsRef = useRef(null);
-  const scrollRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
   const hiddenRef = useRef(false);
 
@@ -112,9 +110,6 @@ export default function Starfield({ count = 3000, reduced = false }) {
   }, [count, reduced]);
 
   useEffect(() => {
-    const onScroll = () => {
-      scrollRef.current = window.scrollY || 0;
-    };
     const onPointer = (e) => {
       pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
       pointerRef.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -129,13 +124,11 @@ export default function Starfield({ count = 3000, reduced = false }) {
       hiddenRef.current = document.hidden;
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("touchmove", onTouch, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("touchmove", onTouch);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -156,13 +149,12 @@ export default function Starfield({ count = 3000, reduced = false }) {
       if (mat?.uniforms?.uTime) {
         mat.uniforms.uTime.value += delta;
       }
-      pointsRef.current.rotation.y += delta * 0.008;
-      pointsRef.current.rotation.x += delta * 0.002;
+      pointsRef.current.rotation.z += delta * 0.005;
     }
-    const targetX = pointerRef.current.y * 0.045 + scrollRef.current * 0.00012;
-    const targetY = pointerRef.current.x * 0.045;
-    pointsRef.current.position.x += (targetY * 2.2 - pointsRef.current.position.x) * 0.045;
-    pointsRef.current.position.y += (-targetX * 2.2 - pointsRef.current.position.y) * 0.045;
+    const targetX = pointerRef.current.x * 1.4;
+    const targetY = -pointerRef.current.y * 1.4;
+    pointsRef.current.position.x += (targetX - pointsRef.current.position.x) * 0.04;
+    pointsRef.current.position.y += (targetY - pointsRef.current.position.y) * 0.04;
   });
 
   return <points ref={pointsRef} geometry={geometry} material={material} />;
