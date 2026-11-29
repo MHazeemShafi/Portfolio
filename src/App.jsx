@@ -14,18 +14,25 @@ import Contact from "./components/sections/Contact";
 export default function App() {
   useLenis();
   const transitionRef = useRef({ progress: 0 });
+  const dragRef = useRef({
+    isDragging: false,
+    deltaX: 0,
+    deltaY: 0,
+    velX: 0,
+    velY: 0,
+  });
 
   return (
     <div className="app-shell">
       <TargetCursor />
-      <SpaceScene transitionRef={transitionRef} />
+      <SpaceScene transitionRef={transitionRef} dragRef={dragRef} />
       <ScrollProgress />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
       <Navbar />
       <main id="main-content" className="main-content">
-        <Hero transitionRef={transitionRef} />
+        <Hero transitionRef={transitionRef} dragRef={dragRef} />
         <About />
         <Projects />
         <Education />

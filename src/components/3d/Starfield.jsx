@@ -56,16 +56,14 @@ function createStarAttributes(count) {
 
   for (let i = 0; i < count; i++) {
     const i3 = i * 3;
-    // Distribute in a deep spherical volume
-    const r = 28 + Math.random() * 95;
+    const r = 24 + Math.random() * 105;
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
 
     positions[i3] = r * Math.sin(phi) * Math.cos(theta);
     positions[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    positions[i3 + 2] = r * Math.cos(phi) - 20;
+    positions[i3 + 2] = r * Math.cos(phi) - 22;
 
-    // Color mix: mostly crisp white, subtle blue, occasional warm
     const roll = Math.random();
     const c = roll < 0.74 ? white : roll < 0.92 ? blue : warm;
     const brightness = 0.55 + Math.random() * 0.45;
@@ -73,7 +71,6 @@ function createStarAttributes(count) {
     colors[i3 + 1] = c.g * brightness;
     colors[i3 + 2] = c.b * brightness;
 
-    // Small fraction of brighter focal stars
     const isBright = Math.random() > 0.965;
     sizes[i] = isBright ? 2.6 + Math.random() * 1.9 : 0.7 + Math.random() * 1.4;
     phases[i] = Math.random() * Math.PI * 2;
@@ -87,6 +84,7 @@ export default function Starfield({ count = 3000, reduced = false }) {
   const pointsRef = useRef(null);
   const scrollRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const hiddenRef = useRef(false);
 
   const { geometry, material } = useMemo(() => {
     const { positions, colors, sizes, phases, speeds } = createStarAttributes(count);
@@ -121,11 +119,26 @@ export default function Starfield({ count = 3000, reduced = false }) {
       pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
       pointerRef.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
+    const onTouch = (e) => {
+      if (e.touches?.[0]) {
+        pointerRef.current.x = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+        pointerRef.current.y = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+      }
+    };
+    const onVisibility = () => {
+      hiddenRef.current = document.hidden;
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("touchmove", onTouch);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -137,7 +150,7 @@ export default function Starfield({ count = 3000, reduced = false }) {
   }, [geometry, material]);
 
   useFrame((_, delta) => {
-    if (!pointsRef.current) return;
+    if (!pointsRef.current || hiddenRef.current) return;
     if (!reduced) {
       const mat = pointsRef.current.material;
       if (mat?.uniforms?.uTime) {
@@ -146,10 +159,10 @@ export default function Starfield({ count = 3000, reduced = false }) {
       pointsRef.current.rotation.y += delta * 0.008;
       pointsRef.current.rotation.x += delta * 0.002;
     }
-    const targetX = pointerRef.current.y * 0.035 + scrollRef.current * 0.00008;
-    const targetY = pointerRef.current.x * 0.035;
-    pointsRef.current.position.x += (targetY * 2 - pointsRef.current.position.x) * 0.04;
-    pointsRef.current.position.y += (-targetX * 2 - pointsRef.current.position.y) * 0.04;
+    const targetX = pointerRef.current.y * 0.045 + scrollRef.current * 0.00012;
+    const targetY = pointerRef.current.x * 0.045;
+    pointsRef.current.position.x += (targetY * 2.2 - pointsRef.current.position.x) * 0.045;
+    pointsRef.current.position.y += (-targetX * 2.2 - pointsRef.current.position.y) * 0.045;
   });
 
   return <points ref={pointsRef} geometry={geometry} material={material} />;

@@ -44,7 +44,7 @@
   --text-2xl:        clamp(1.9rem,   2.8vw,   2.65rem);
   --text-3xl:        clamp(2.4rem,   4vw,     3.75rem);
   --text-4xl:        clamp(3rem,     5.5vw,   5rem);
-  --text-hero:       clamp(3.6rem,   8.5vw,   8.2rem);
+  --text-hero:       clamp(2.75rem,   8.5vw,   8.2rem);
 
   /* ---- Spacing ---- */
   --container-max:   1260px;
