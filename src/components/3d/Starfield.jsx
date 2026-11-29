@@ -168,10 +168,10 @@ export default function Starfield({ count = 3000, reduced = false }) {
       }
       pointsRef.current.rotation.z += delta * 0.005;
     }
-    const targetX = pointerRef.current.x * 1.4;
-    const targetY = -pointerRef.current.y * 1.4;
-    pointsRef.current.position.x += (targetX - pointsRef.current.position.x) * 0.04;
-    pointsRef.current.position.y += (targetY - pointsRef.current.position.y) * 0.04;
+    const targetX = pointerRef.current.x * 2.2;
+    const targetY = -pointerRef.current.y * 2.2;
+    pointsRef.current.position.x += (targetX - pointsRef.current.position.x) * 0.045;
+    pointsRef.current.position.y += (targetY - pointsRef.current.position.y) * 0.045;
   });
 
   return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;

@@ -4,48 +4,28 @@ import * as THREE from "three";
 import Starfield from "../components/3d/Starfield";
 import EarthGlobe from "../components/3d/EarthGlobe";
 import AmbientSpaceEvents from "../components/3d/AmbientSpaceEvents";
+import DistantPlanets from "../components/3d/DistantPlanets";
 import { isWebGLAvailable, prefersReducedMotion } from "../utils/webgl";
 
 function ForwardCameraRig({ journeyRef }) {
-  const pointerRef = useRef({ x: 0, y: 0 });
   const lookVec = useRef(new THREE.Vector3(0, 0, 0));
-
-  useEffect(() => {
-    const onPointer = (e) => {
-      pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 0.3;
-      pointerRef.current.y = (e.clientY / window.innerHeight - 0.5) * 0.18;
-    };
-    const onTouch = (e) => {
-      if (e.touches?.[0]) {
-        pointerRef.current.x = (e.touches[0].clientX / window.innerWidth - 0.5) * 0.22;
-        pointerRef.current.y = (e.touches[0].clientY / window.innerHeight - 0.5) * 0.14;
-      }
-    };
-    window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("touchmove", onTouch, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("touchmove", onTouch);
-    };
-  }, []);
 
   useFrame((state) => {
     const cam = state.camera;
     const p = journeyRef?.current?.progress ?? 0;
 
-    // Start at exact original hero camera [0, 0.2, 5.2] looking toward [0, 0, 0].
-    // As scroll progresses, camera travels forward along -Z (5.2 -> -44.0)
-    // and stays safely above Earth's northern edge (y: 0.2 -> 0.45), passing by Earth
-    // without ever entering its geometry or atmosphere, then continuing into deep space.
+    // Camera travels forward along -Z (scroll-only). Earth is at world [0,-2.95,0] and must
+    // remain unaffected by pointer movement. Only scroll drives camera Z and the flyby Y-lift.
     const targetZ = THREE.MathUtils.lerp(5.2, -44.0, p);
     const flybyLift = Math.min(1, p * 4.5) * 0.28;
 
-    cam.position.x += (pointerRef.current.x - cam.position.x) * 0.045;
-    cam.position.y += (0.2 + flybyLift - pointerRef.current.y - cam.position.y) * 0.06;
+    // X is locked at 0 — no pointer-based horizontal drift so Earth stays centered.
+    cam.position.x += (0 - cam.position.x) * 0.08;
+    cam.position.y += (0.2 + flybyLift - cam.position.y) * 0.06;
     cam.position.z += (targetZ - cam.position.z) * 0.12;
 
-    // Look ahead along the forward -Z axis (from [0, 0, 0] at start -> [0, flybyLift, cam.z - 5.2])
-    lookVec.current.set(cam.position.x * 0.3, flybyLift * 0.6, cam.position.z - 5.2);
+    // Look straight ahead (+flybyLift on Y so camera clears Earth's northern cap)
+    lookVec.current.set(0, flybyLift * 0.6, cam.position.z - 5.2);
     cam.lookAt(lookVec.current);
   });
 
@@ -101,8 +81,9 @@ export default function SpaceScene({ journeyRef, dragRef }) {
         <ForwardCameraRig journeyRef={journeyRef} />
 
         <Suspense fallback={null}>
-          <Starfield count={isMobile ? 1200 : 3200} reduced={reduced} />
+          <Starfield count={isMobile ? 1550 : 4000} reduced={reduced} />
           <AmbientSpaceEvents reduced={reduced} />
+          <DistantPlanets reduced={reduced} />
           <EarthGlobe
             position={earthPos}
             scale={earthScale}
