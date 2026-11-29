@@ -1,101 +1,67 @@
 /* ==========================================================================
-   DESIGN TOKENS — Bright Editorial Design System
-   Hazeem Shafi Portfolio v5
+   VARIABLES.CSS — Design Tokens
+   Hazeem Shafi — Cinematic 3D Cosmic Portfolio
    ========================================================================== */
 
 :root {
-  /* ------------------------------------------------------------------ */
-  /* COLOR SYSTEM                                                         */
-  /* ------------------------------------------------------------------ */
+  /* ---- Cosmic Surfaces ---- */
+  --bg-space:        #04060c;
+  --bg-space-deep:   #020308;
+  --bg-surface:      rgba(10, 15, 28, 0.72);
+  --bg-surface-solid:#0a0f1c;
+  --bg-elevated:     rgba(16, 24, 44, 0.85);
 
-  /* Backgrounds — light surfaces dominate */
-  --bg-page:        #F5F3EE;   /* Warm parchment — main page bg */
-  --bg-white:       #FFFFFF;   /* Pure white — card surfaces */
-  --bg-secondary:   #ECEAE3;   /* Slightly warmer — section alt bg */
-  --bg-tertiary:    #E4E2DB;   /* Hover state, subtle insets */
-  --bg-dark:        #20211F;   /* Dark inversion — footer, contrast bands */
-  --bg-dark-alt:    #2C2D2A;   /* Slightly lighter dark */
+  /* ---- Text ---- */
+  --text-primary:    #f4f6fb;
+  --text-secondary:  #9ca8bd;
+  --text-tertiary:   #637089;
+  --text-muted:      #465168;
 
-  /* Text */
-  --text-primary:   #20211F;   /* Near-black — main headings + body */
-  --text-secondary: #686963;   /* Warm medium grey — subtext, captions */
-  --text-tertiary:  #9C9C96;   /* Muted — timestamps, overlines */
-  --text-on-dark:   #F5F3EE;   /* Light text on dark surfaces */
-  --text-on-dark-2: #A8A8A2;   /* Muted text on dark surfaces */
+  /* ---- Accents ---- */
+  --accent-blue:     #4d8dff;
+  --accent-blue-soft:#7eb6ff;
+  --accent-teal:     #4fd1c5;
+  --accent-violet:   #9f8cff;
+  --accent-warm:     #e89b63;
 
-  /* Accent colors — used sparingly */
-  --accent-blue:    #315BFF;   /* Electric blue — primary CTA, links */
-  --accent-blue-h:  #2448E0;   /* Blue hover */
-  --accent-orange:  #EF6345;   /* Vermilion — highlights, tags */
-  --accent-orange-h:#D44E32;   /* Orange hover */
+  /* ---- Borders ---- */
+  --border-subtle:   rgba(148, 178, 230, 0.14);
+  --border-medium:   rgba(148, 178, 230, 0.28);
+  --border-accent:   rgba(77, 141, 255, 0.45);
 
-  /* Borders */
-  --border-subtle:  #D9D8D1;   /* Primary border */
-  --border-light:   #E8E7E0;   /* Very light border */
-  --border-medium:  #C4C3BC;   /* Stronger border */
-  --border-dark:    rgba(32, 33, 31, 0.15);
+  /* ---- Typography ---- */
+  --font-display:    'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans:       'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:       'IBM Plex Mono', ui-monospace, monospace;
 
-  /* ------------------------------------------------------------------ */
-  /* TYPOGRAPHY                                                           */
-  /* ------------------------------------------------------------------ */
+  /* ---- Type Scale ---- */
+  --text-xs:         clamp(0.7rem,   0.74vw,  0.76rem);
+  --text-sm:         clamp(0.84rem,  0.92vw,  0.92rem);
+  --text-base:       clamp(0.95rem,  1.05vw,  1.05rem);
+  --text-md:         clamp(1.05rem,  1.2vw,   1.2rem);
+  --text-lg:         clamp(1.2rem,   1.5vw,   1.45rem);
+  --text-xl:         clamp(1.45rem,  2vw,     1.95rem);
+  --text-2xl:        clamp(1.9rem,   2.8vw,   2.65rem);
+  --text-3xl:        clamp(2.4rem,   4vw,     3.75rem);
+  --text-4xl:        clamp(3rem,     5.5vw,   5rem);
+  --text-hero:       clamp(3.6rem,   8.5vw,   8.2rem);
 
-  /* Font stacks */
-  --font-display: "Fraunces", "Playfair Display", "Georgia", serif;
-  --font-sans:    "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono:    "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  /* ---- Spacing ---- */
+  --container-max:   1260px;
+  --container-pad:   clamp(1.25rem, 4.5vw, 3.5rem);
+  --section-gap:     clamp(5.5rem, 10vw, 9.5rem);
+  --nav-height:      68px;
 
-  /* Type scale — fluid with clamp() */
-  --text-xs:   clamp(0.68rem, 1.1vw, 0.75rem);
-  --text-sm:   clamp(0.8rem,  1.3vw, 0.875rem);
-  --text-base: clamp(0.9rem,  1.5vw, 1rem);
-  --text-md:   clamp(1rem,    1.7vw, 1.0625rem);
-  --text-lg:   clamp(1.1rem,  1.9vw, 1.25rem);
-  --text-xl:   clamp(1.2rem,  2.2vw, 1.5rem);
-  --text-2xl:  clamp(1.4rem,  2.8vw, 1.875rem);
-  --text-3xl:  clamp(1.75rem, 3.5vw, 2.5rem);
-  --text-4xl:  clamp(2.25rem, 4.5vw, 3.25rem);
-  --text-5xl:  clamp(2.75rem, 5.5vw, 4.25rem);
-  --text-6xl:  clamp(3.5rem,  7vw,   5.5rem);
-  --text-7xl:  clamp(4.5rem,  9vw,   7rem);
+  /* ---- Radii ---- */
+  --radius-xs:       4px;
+  --radius-sm:       8px;
+  --radius-md:       14px;
+  --radius-lg:       20px;
+  --radius-full:     9999px;
 
-  /* ------------------------------------------------------------------ */
-  /* SPACING & LAYOUT                                                     */
-  /* ------------------------------------------------------------------ */
-
-  --nav-height:        64px;
-  --container-max:     1320px;
-  --container-pad:     clamp(1.25rem, 4vw, 4rem);
-  --section-gap:       clamp(5rem, 10vw, 9rem);
-  --section-gap-sm:    clamp(3.5rem, 7vw, 6rem);
-
-  /* ------------------------------------------------------------------ */
-  /* SHAPE & RADIUS                                                       */
-  /* ------------------------------------------------------------------ */
-
-  --radius-xs:   3px;
-  --radius-sm:   6px;
-  --radius-md:   12px;
-  --radius-lg:   20px;
-  --radius-xl:   32px;
-  --radius-full: 9999px;
-
-  /* ------------------------------------------------------------------ */
-  /* MOTION                                                               */
-  /* ------------------------------------------------------------------ */
-
-  --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out:  cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast:   160ms;
-  --duration-normal: 280ms;
-  --duration-slow:   480ms;
-  --duration-reveal: 700ms;
-}
-
-/* Dark surface overrides (applied to .surface-dark elements) */
-.surface-dark {
-  --bg-page:      var(--bg-dark);
-  --text-primary: var(--text-on-dark);
-  --text-secondary: var(--text-on-dark-2);
-  --border-subtle: rgba(245, 243, 238, 0.12);
+  /* ---- Motion ---- */
+  --ease-out:        cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast:   0.18s;
+  --duration-normal: 0.32s;
+  --duration-slow:   0.7s;
 }

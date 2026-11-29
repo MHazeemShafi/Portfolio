@@ -1,211 +1,175 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { projects } from "../../data/projects";
-import DepthCarousel from "../ui/DepthCarousel";
-import ScrollExpand from "../ui/ScrollExpand";
-import RippleDistortion from "../ui/RippleDistortion";
-import airmesh from "../../assets/projects/airmesh.png";
-import pixelshrink from "../../assets/projects/pixelshrink.png";
-import nexsight from "../../assets/projects/nexsight.png";
+import airmeshImg from "../../assets/projects/airmesh.png";
+import pixelshrinkImg from "../../assets/projects/pixelshrink.png";
+import nexsightImg from "../../assets/projects/nexsight.png";
 
-gsap.registerPlugin(ScrollTrigger);
+const ProjectScene = lazy(() => import("../../scenes/ProjectScene"));
 
-// Map slug → imported image
 const PROJECT_IMAGES = {
-  airmesh: airmesh,
-  pixelshrink: pixelshrink,
-  nexsight: nexsight,
+  airmesh: airmeshImg,
+  pixelshrink: pixelshrinkImg,
+  nexsight: nexsightImg,
 };
 
-function ProjectCard({ project, isActive: _isActive }) {
-  const img = PROJECT_IMAGES[project.slug];
-
-  return (
-    <div
-      style={{
-        background: "var(--bg-white)",
-        border: "1px solid var(--border-subtle)",
-        borderRadius: "var(--radius-md)",
-        overflow: "hidden",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      {/* Image — use ScrollExpand on featured, RippleDistortion on airmesh, plain otherwise */}
-      <div style={{ height: 260, flexShrink: 0 }}>
-        {img ? (
-          project.slug === "airmesh" ? (
-            <RippleDistortion src={img} alt={`${project.name} screenshot`} style={{ height: "100%" }} />
-          ) : (
-            <img
-              src={img}
-              alt={`${project.name} screenshot`}
-              loading="lazy"
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          )
-        ) : (
-          <div
-            style={{
-              width: "100%",
-              height: "100%",
-              background: "var(--bg-secondary)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--text-tertiary)" }}>
-              {project.name}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div style={{ padding: "1.25rem 1.5rem", flex: 1, display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-          <span className="index-num">{project.number}</span>
-          <span className="tag tag--blue">{project.category}</span>
-          {project.role && <span className="tag tag--orange">{project.role}</span>}
-        </div>
-        <h3 style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-2xl)", fontWeight: 400, letterSpacing: "-0.01em", color: "var(--text-primary)" }}>
-          {project.name}
-        </h3>
-        <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.6, flexGrow: 1 }}>
-          {project.description}
-        </p>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          {project.technologies.slice(0, 5).map((t) => <span className="tag" key={t}>{t}</span>)}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ProjectMeta({ project }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
-      <div>
-        <p style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-xl)", fontWeight: 400, color: "var(--text-primary)" }}>
-          {project.name}
-        </p>
-        {project.event && (
-          <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--text-tertiary)", letterSpacing: "0.04em", marginTop: "0.2rem" }}>
-            {project.event}
-          </p>
-        )}
-      </div>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
-        <a className="btn btn-sm btn-outline" href={project.repository} target="_blank" rel="noreferrer" aria-label={`View ${project.name} on GitHub`}>
-          GitHub ↗
-        </a>
-        {project.live && (
-          <a className="btn btn-sm btn-blue" href={project.live} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} live demo`}>
-            Live ↗
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function Projects() {
-  const ref = useRef(null);
+  const [selectedSlug, setSelectedSlug] = useState(null);
+  const closeBtnRef = useRef(null);
+  const lastTriggerRef = useRef(null);
+
+  const selectedProject = projects.find((p) => p.slug === selectedSlug) || null;
+
+  const handleSelect = (slug, triggerEl = null) => {
+    if (triggerEl) lastTriggerRef.current = triggerEl;
+    setSelectedSlug((prev) => (prev === slug ? null : slug));
+  };
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(".project-row", {
-        y: 28, opacity: 0, duration: 0.75, stagger: 0.1, ease: "power3.out",
-        scrollTrigger: { trigger: ".projects-list", start: "top 82%", once: true },
-      });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
-  // Build carousel items from projects
-  const carouselItems = projects.map((p) => ({
-    id: p.slug,
-    label: p.name,
-    renderCard: (isActive) => <ProjectCard project={p} isActive={isActive} />,
-    renderMeta: () => <ProjectMeta project={p} />,
-  }));
+    if (!selectedProject) return;
+    closeBtnRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setSelectedSlug(null);
+        lastTriggerRef.current?.focus?.();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedProject]);
 
   return (
-    <section id="work" className="section" ref={ref} aria-labelledby="work-heading">
+    <section id="projects" className="section projects-section" aria-labelledby="projects-heading">
       <div className="container">
-        <div className="section-header">
-          <div className="eyebrow">Selected Work</div>
-          <h2 className="section-heading" id="work-heading">Projects</h2>
-        </div>
-
-        {/* Scroll Expand hero — featured project (AirMesh) */}
-        <div style={{ marginBottom: "clamp(3rem, 6vw, 5rem)" }}>
-          <ScrollExpand maxRadius={20} startScale={0.92}>
-            <div style={{ position: "relative", borderRadius: "inherit", overflow: "hidden", background: "var(--bg-dark)" }}>
-              <img
-                src={airmesh}
-                alt="AirMesh — air pollution monitoring platform screenshot"
-                style={{ width: "100%", height: "clamp(280px, 45vw, 560px)", objectFit: "cover", opacity: 0.85 }}
-                loading="lazy"
-              />
-              <div style={{
-                position: "absolute", inset: 0, display: "flex", flexDirection: "column",
-                justifyContent: "flex-end", padding: "clamp(1.5rem, 3vw, 2.5rem)",
-                background: "linear-gradient(to top, rgba(32,33,31,0.9) 0%, transparent 60%)",
-              }}>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "rgba(245,243,238,0.5)", letterSpacing: "0.08em", marginBottom: "0.5rem" }}>
-                  Featured Project · 01
-                </span>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-3xl)", fontWeight: 400, color: "#F5F3EE", letterSpacing: "-0.02em" }}>
-                  AirMesh
-                </h3>
-                <p style={{ fontSize: "var(--text-sm)", color: "rgba(245,243,238,0.65)", maxWidth: "50ch", marginTop: "0.4rem" }}>
-                  Air pollution monitoring platform developed during Embed Thon — Agentic AI Hackathon
-                </p>
-              </div>
-            </div>
-          </ScrollExpand>
-        </div>
-
-        {/* Depth Carousel — Projects */}
-        <div style={{ marginBottom: "clamp(3rem, 6vw, 5rem)" }}>
-          <DepthCarousel
-            items={carouselItems}
-            instanceId="projects"
-            height="clamp(380px, 48vw, 520px)"
-          />
-        </div>
-
-        {/* Accessible list (always visible) */}
-        <div style={{ marginTop: "clamp(3rem, 6vw, 5rem)" }}>
-          <p className="eyebrow" style={{ marginBottom: "1.5rem" }}>All Projects</p>
-          <div className="projects-list" role="list">
-            {projects.map((p) => (
-              <article className="project-row" key={p.slug} role="listitem">
-                <span className="project-row-num index-num" aria-hidden="true">{p.number}</span>
-                <div className="project-row-info">
-                  <h3 className="project-row-name">{p.name}</h3>
-                  <p className="project-row-desc">{p.description}</p>
-                  <ul className="project-row-tags" aria-label="Technologies">
-                    {p.technologies.map((t) => <li className="tag" key={t}>{t}</li>)}
-                  </ul>
-                </div>
-                <div className="project-row-links">
-                  <a className="btn btn-sm btn-outline" href={p.repository} target="_blank" rel="noreferrer" aria-label={`${p.name} GitHub`}>
-                    GitHub ↗
-                  </a>
-                  {p.live && (
-                    <a className="btn btn-sm btn-blue" href={p.live} target="_blank" rel="noreferrer" aria-label={`${p.name} live demo`}>
-                      Live ↗
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
+        <div className="section-header-row">
+          <div>
+            <span className="section-eyebrow">02 / PLANETARY SYSTEM</span>
+            <h2 className="section-heading" id="projects-heading">
+              Projects
+            </h2>
           </div>
+          <p className="section-caption">
+            Select any planet in orbit to inspect architecture, stack, and live links.
+          </p>
+        </div>
+
+        {/* Accessible planet selector bar (keyboard, touch, mobile parity) */}
+        <div className="planet-selector-bar" role="group" aria-label="Select project planet">
+          {projects.map((p) => (
+            <button
+              key={p.slug}
+              type="button"
+              className={`planet-pill${selectedSlug === p.slug ? " is-active" : ""}`}
+              onClick={(e) => handleSelect(p.slug, e.currentTarget)}
+              aria-pressed={selectedSlug === p.slug}
+            >
+              <span
+                className="planet-pill-dot"
+                style={{ background: p.planet.primaryColor }}
+                aria-hidden="true"
+              />
+              <span className="planet-pill-num">{p.number}</span>
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* 3D Planetary Composition Stage */}
+        <div className="projects-stage">
+          <Suspense
+            fallback={
+              <div className="scene-loading">
+                <span>INITIALIZING ORBITAL SYSTEM...</span>
+              </div>
+            }
+          >
+            <ProjectScene
+              projects={projects}
+              selectedSlug={selectedSlug}
+              onSelect={(slug) => handleSelect(slug)}
+            />
+          </Suspense>
+
+          {/* Selected Planet Detail Panel */}
+          {selectedProject && (
+            <aside
+              className="project-detail-panel"
+              role="dialog"
+              aria-modal="false"
+              aria-labelledby="project-detail-title"
+            >
+              <div className="project-detail-head">
+                <div>
+                  <span className="project-detail-meta">
+                    {selectedProject.number} · {selectedProject.category.toUpperCase()}
+                  </span>
+                  <h3 className="project-detail-title" id="project-detail-title">
+                    {selectedProject.name}
+                  </h3>
+                </div>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  className="icon-sq-btn"
+                  onClick={() => {
+                    setSelectedSlug(null);
+                    lastTriggerRef.current?.focus?.();
+                  }}
+                  aria-label="Close project details"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {PROJECT_IMAGES[selectedProject.image] && (
+                <div className="project-detail-thumb">
+                  <img
+                    src={PROJECT_IMAGES[selectedProject.image]}
+                    alt={`${selectedProject.name} interface screenshot`}
+                    loading="lazy"
+                  />
+                </div>
+              )}
+
+              {selectedProject.event && (
+                <div className="project-detail-event">
+                  <span>{selectedProject.event}</span>
+                  {selectedProject.role && <span>Role: {selectedProject.role}</span>}
+                  {selectedProject.hostedBy && <span>{selectedProject.hostedBy}</span>}
+                </div>
+              )}
+
+              <p className="project-detail-desc">{selectedProject.description}</p>
+
+              <ul className="project-detail-stack" aria-label="Technologies used">
+                {selectedProject.technologies.map((tech) => (
+                  <li key={tech} className="tech-chip">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="project-detail-actions">
+                <a
+                  className="cosmic-btn cosmic-btn--primary"
+                  href={selectedProject.repository}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  GitHub ↗
+                </a>
+                {selectedProject.live && (
+                  <a
+                    className="cosmic-btn cosmic-btn--outline"
+                    href={selectedProject.live}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Live Demo ↗
+                  </a>
+                )}
+              </div>
+            </aside>
+          )}
         </div>
       </div>
     </section>

@@ -1,13 +1,11 @@
-// Nav items for the new structure
 import { useEffect, useRef, useState } from "react";
 
 const NAV_ITEMS = [
-  { label: "Work",         id: "work" },
-  { label: "About",        id: "about" },
-  { label: "Skills",       id: "skills" },
-  { label: "Achievements", id: "achievements" },
-  { label: "Certificates", id: "certificates" },
-  { label: "Contact",      id: "contact" },
+  { label: "ABOUT", id: "about" },
+  { label: "PROJECTS", id: "projects" },
+  { label: "EXPERIENCE", id: "experience" },
+  { label: "SKILLS", id: "skills" },
+  { label: "CONTACT", id: "contact" },
 ];
 
 export default function Navbar() {
@@ -18,7 +16,7 @@ export default function Navbar() {
   const firstLinkRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    const onScroll = () => setScrolled(window.scrollY > 36);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -26,9 +24,11 @@ export default function Navbar() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => { if (e.isIntersecting) setActiveId(e.target.id); });
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
       },
-      { root: null, rootMargin: "-25% 0px -55% 0px", threshold: 0 }
+      { root: null, rootMargin: "-28% 0px -55% 0px", threshold: 0 }
     );
     ["hero", ...NAV_ITEMS.map((n) => n.id)].forEach((id) => {
       const el = document.getElementById(id);
@@ -42,10 +42,16 @@ export default function Navbar() {
     document.body.style.overflow = "hidden";
     firstLinkRef.current?.focus();
     const onKey = (e) => {
-      if (e.key === "Escape") { setMenuOpen(false); triggerRef.current?.focus(); }
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
 
   const navigate = (e, id) => {
@@ -58,8 +64,13 @@ export default function Navbar() {
     <>
       <header className={`nav${scrolled ? " is-scrolled" : ""}`} role="banner">
         <div className="nav-inner">
-          <a href="#hero" className="nav-logo" onClick={(e) => navigate(e, "hero")} aria-label="Hazeem Shafi — back to top">
-            Hazeem Shafi
+          <a
+            href="#hero"
+            className="nav-logo"
+            onClick={(e) => navigate(e, "hero")}
+            aria-label="Hazeem Shafi — back to top"
+          >
+            HAZEEM
           </a>
 
           <nav className="nav-links" aria-label="Primary navigation">
@@ -76,38 +87,29 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="nav-actions">
-            <a
-              className="nav-github"
-              href="https://github.com/MHazeemshafi"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub profile"
-            >
-              GitHub ↗
-            </a>
-            <button
-              ref={triggerRef}
-              className={`nav-trigger${menuOpen ? " is-open" : ""}`}
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              onClick={() => setMenuOpen((v) => !v)}
-            >
-              <span />
-              <span />
-              <span />
-            </button>
-          </div>
+          <button
+            ref={triggerRef}
+            type="button"
+            className={`nav-trigger${menuOpen ? " is-open" : ""}`}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
         </div>
       </header>
 
-      {/* Mobile overlay */}
+      {/* Mobile navigation drawer */}
       <div
         id="mobile-nav"
         className={`nav-overlay${menuOpen ? " is-open" : ""}`}
         aria-hidden={!menuOpen}
         role="dialog"
+        aria-modal="true"
         aria-label="Mobile navigation"
       >
         <nav className="nav-overlay-links" aria-label="Mobile navigation links">
@@ -125,11 +127,25 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="nav-overlay-foot">
-          <div className="nav-overlay-socials">
-            <a href="https://github.com/MHazeemshafi" target="_blank" rel="noreferrer" tabIndex={menuOpen ? 0 : -1}>GitHub</a>
-            <a href="https://in.linkedin.com/in/mohammed-hazeem-shafi-b06aa9386" target="_blank" rel="noreferrer" tabIndex={menuOpen ? 0 : -1}>LinkedIn</a>
-            <a href="mailto:stryker461@gmail.com" tabIndex={menuOpen ? 0 : -1}>Email</a>
-          </div>
+          <a
+            href="https://github.com/MHazeemShafi"
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+          >
+            GitHub ↗
+          </a>
+          <a
+            href="https://in.linkedin.com/in/mohammed-hazeem-shafi-b06aa9386"
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+          >
+            LinkedIn ↗
+          </a>
+          <a href="mailto:stryker461@gmail.com" tabIndex={menuOpen ? 0 : -1}>
+            Email
+          </a>
         </div>
       </div>
     </>

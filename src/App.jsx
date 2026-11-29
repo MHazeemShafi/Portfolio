@@ -1,14 +1,13 @@
 import { useLenis } from "./hooks/useLenis";
-import Navbar from "./components/layout/Navbar";
+import SpaceScene from "./scenes/SpaceScene";
+import Navbar from "./components/navigation/Navbar";
 import ScrollProgress from "./components/layout/ScrollProgress";
 import Footer from "./components/layout/Footer";
-import Ticker from "./components/layout/Ticker";
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
 import Projects from "./components/sections/Projects";
+import Education from "./components/sections/Education";
 import Skills from "./components/sections/Skills";
-import Achievements from "./components/sections/Achievements";
-import Certificates from "./components/sections/Certificates";
 import Contact from "./components/sections/Contact";
 
 export default function App() {
@@ -16,17 +15,18 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <SpaceScene />
       <ScrollProgress />
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" className="main-content">
         <Hero />
-        <Ticker />
-        <Projects />
         <About />
+        <Projects />
+        <Education />
         <Skills />
-        <Achievements />
-        <Certificates />
         <Contact />
       </main>
       <Footer />

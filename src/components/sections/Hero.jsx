@@ -1,98 +1,74 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import EarthScene from "../../scenes/EarthScene";
+import { prefersReducedMotion } from "../../utils/webgl";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Hero() {
-  const ref = useRef(null);
+  const sectionRef = useRef(null);
+  const scrollProgressRef = useRef(0);
 
   useEffect(() => {
+    const reduced = prefersReducedMotion();
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      if (!reduced) {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(".hero-badge", { y: 14, opacity: 0, duration: 0.65 })
+          .from(".hero-title", { y: 36, opacity: 0, duration: 0.9 }, "-=0.35")
+          .from(".hero-role", { y: 16, opacity: 0, duration: 0.7 }, "-=0.5")
+          .from(".hero-intro", { y: 16, opacity: 0, duration: 0.7 }, "-=0.45")
+          .from(".hero-scroll-indicator", { opacity: 0, duration: 0.6 }, "-=0.3");
+      }
 
-      tl.from(".hero-eyebrow", { y: 20, opacity: 0, duration: 0.7 })
-        .from(".hero-name .line", { y: 50, opacity: 0, duration: 0.9, stagger: 0.1 }, "-=0.4")
-        .from(".hero-bio", { y: 20, opacity: 0, duration: 0.7 }, "-=0.5")
-        .from(".hero-actions .btn", { y: 16, opacity: 0, duration: 0.6, stagger: 0.1 }, "-=0.4")
-        .from(".hero-spec-card", { y: 20, opacity: 0, duration: 0.7 }, "-=0.6");
-    }, ref);
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+        onUpdate: (self) => {
+          scrollProgressRef.current = self.progress;
+        },
+      });
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="hero" className="hero" ref={ref} aria-label="Introduction">
-      <div className="container hero-inner">
-        {/* Eyebrow */}
-        <div className="hero-eyebrow">
-          <span className="hero-status">
-            <span className="hero-status-dot" aria-hidden="true" />
-            CSE Student · P.A. College of Engineering
-          </span>
-          <span className="hero-status" style={{ color: "var(--text-tertiary)" }}>
-            Mangalore, India
-          </span>
-        </div>
+    <section id="hero" className="hero" ref={sectionRef} aria-label="Introduction">
+      {/* Realistic 3D Earth emerging from lower viewport */}
+      <EarthScene scrollProgressRef={scrollProgressRef} />
 
-        {/* Two-column layout: name + spec card */}
-        <div className="hero-layout">
-          <div className="hero-left">
-            {/* Large editorial name */}
-            <h1 className="hero-name" aria-label="Hazeem Shafi">
-              <span className="line">Hazeem</span>
-              <span className="line"><em>Shafi.</em></span>
-            </h1>
+      <div className="container hero-content">
+        <span className="hero-badge">PERSONAL PORTFOLIO</span>
 
-            {/* Bio + actions */}
-            <div className="hero-desc">
-              <p className="hero-bio">
-                Computer Science Engineering student building practical software — from
-                full-stack web platforms and AI-powered tools to computer-vision desktop
-                applications.
-              </p>
-              <div className="hero-actions" role="group" aria-label="Primary actions">
-                <a className="btn btn-blue" href="#work">
-                  View Projects →
-                </a>
-                <a className="btn btn-outline" href="#contact">
-                  Get in Touch
-                </a>
-              </div>
-            </div>
-          </div>
+        <h1 className="hero-title">Hazeem Shafi</h1>
 
-          {/* Profile spec card */}
-          <aside className="hero-right" aria-label="Profile details">
-            <div className="hero-spec-card">
-              <div className="hero-spec-head">
-                <span>Profile</span>
-                <span>2026 – 2029</span>
-              </div>
-              <dl className="hero-spec-list">
-                {[
-                  { label: "DEGREE", value: "B.E. Computer Science" },
-                  { label: "YEAR",   value: "2nd Year Undergraduate" },
-                  { label: "FOCUS",  value: "AI/ML · Full-Stack" },
-                  {
-                    label: "GITHUB",
-                    value: <a href="https://github.com/MHazeemShafi" target="_blank" rel="noreferrer">MHazeemShafi ↗</a>,
-                  },
-                  {
-                    label: "EMAIL",
-                    value: <a href="mailto:stryker461@gmail.com">stryker461@gmail.com ↗</a>,
-                  },
-                ].map(({ label, value }) => (
-                  <div className="hero-spec-row" key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </aside>
-        </div>
+        <p className="hero-role">
+          Computer Science Engineering Student | Software Developer
+        </p>
+
+        <p className="hero-intro">
+          A Computer Science Engineering student exploring artificial intelligence,
+          machine learning and full-stack development through practical software
+          projects.
+        </p>
       </div>
+
+      <a
+        href="#about"
+        className="hero-scroll-indicator"
+        aria-label="Scroll to About section"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      >
+        <span className="hero-scroll-text">SCROLL</span>
+        <span className="hero-scroll-line" aria-hidden="true" />
+      </a>
     </section>
   );
 }
