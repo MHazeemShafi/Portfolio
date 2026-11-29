@@ -60,8 +60,8 @@ export default function ScrollExpand({
       style={{
         willChange: reduced ? "auto" : "border-radius, transform",
         transformOrigin: "center center",
-        borderRadius: `${maxRadius}px`,
-        transform: `scale(${startScale})`,
+        borderRadius: reduced ? "0px" : `${maxRadius}px`,
+        transform: reduced ? "none" : `scale(${startScale})`,
         overflow: "hidden",
       }}
     >

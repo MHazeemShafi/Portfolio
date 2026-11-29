@@ -11,7 +11,7 @@
  *   height — CSS height of the stage (default "420px")
  *   className — extra class on wrapper
  */
-import { useState, useCallback, useEffect, useRef, useId } from "react";
+import { useState, useCallback, useRef, useId } from "react";
 
 const SIDE_SCALE  = 0.76;
 const SIDE_TRANS  = 65;    // % of container width to side
@@ -67,13 +67,14 @@ export default function DepthCarousel({
   const next = useCallback(() =>
     setActive((a) => (a + 1) % items.length), [items.length]);
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+  const handleKeyDown = useCallback((e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      prev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      next();
+    }
   }, [prev, next]);
 
   if (items.length === 0) return null;
@@ -84,6 +85,8 @@ export default function DepthCarousel({
       role="region"
       aria-label={`${instanceId} carousel`}
       aria-roledescription="carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
     >
       {/* Stage */}
       <div

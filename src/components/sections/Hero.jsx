@@ -76,7 +76,7 @@ export default function Hero() {
                   { label: "FOCUS",  value: "AI/ML · Full-Stack" },
                   {
                     label: "GITHUB",
-                    value: <a href="https://github.com/MHazeemshafi" target="_blank" rel="noreferrer">MHazeemShafi ↗</a>,
+                    value: <a href="https://github.com/MHazeemShafi" target="_blank" rel="noreferrer">MHazeemShafi ↗</a>,
                   },
                   {
                     label: "EMAIL",

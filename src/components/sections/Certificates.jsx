@@ -13,6 +13,46 @@ function resolveAsset(path) {
   return `${base.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
 }
 
+function CertImage({ cert, style }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed || !cert.image) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          minHeight: 160,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "0.35rem",
+          padding: "1rem",
+          textAlign: "center",
+          background: "var(--bg-secondary)",
+          color: "var(--text-tertiary)",
+          fontFamily: "var(--font-mono)",
+          fontSize: "var(--text-xs)",
+        }}
+      >
+        <span>{cert.institution}</span>
+        <span>Certificate image pending</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={resolveAsset(cert.image)}
+      alt={`${cert.title} certificate from ${cert.institution}`}
+      loading="lazy"
+      style={style}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function CertCard({ cert, isActive }) {
   return (
     <div
@@ -28,12 +68,9 @@ function CertCard({ cert, isActive }) {
     >
       {/* Certificate image — preserve aspect ratio */}
       <div style={{ flex: 1, background: "var(--bg-secondary)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <img
-          src={resolveAsset(cert.image)}
-          alt={`${cert.title} certificate from ${cert.institution}`}
-          loading="lazy"
+        <CertImage
+          cert={cert}
           style={{ width: "100%", height: "100%", objectFit: "contain", maxHeight: 280 }}
-          onError={(e) => { e.currentTarget.style.display = "none"; }}
         />
       </div>
       {/* Meta */}
@@ -69,6 +106,8 @@ function CertMeta({ cert }) {
 
 export default function Certificates() {
   const ref = useRef(null);
+  const closeBtnRef = useRef(null);
+  const triggerRef = useRef(null);
   const [selectedCert, setSelectedCert] = useState(null);
 
   useEffect(() => {
@@ -83,10 +122,16 @@ export default function Certificates() {
 
   useEffect(() => {
     if (!selectedCert) return;
+    triggerRef.current = document.activeElement;
+    closeBtnRef.current?.focus();
     const onKey = (e) => { if (e.key === "Escape") setSelectedCert(null); };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      triggerRef.current?.focus?.();
+    };
   }, [selectedCert]);
 
   // Build carousel items — Certificates carousel is INDEPENDENT from Projects carousel
@@ -130,12 +175,7 @@ export default function Certificates() {
               aria-label={`View ${cert.title} certificate`}
             >
               <div className="cert-card-img">
-                <img
-                  src={resolveAsset(cert.image)}
-                  alt={`${cert.title} — ${cert.institution}`}
-                  loading="lazy"
-                  onError={(e) => { e.currentTarget.style.display = "none"; }}
-                />
+                <CertImage cert={cert} />
               </div>
               <div className="cert-card-body">
                 <h3 className="cert-card-title">{cert.title}</h3>
@@ -162,10 +202,10 @@ export default function Certificates() {
                 <h3 className="modal-title" id="cert-modal-title">{selectedCert.title}</h3>
                 <p className="cert-card-meta">{selectedCert.institution} · {selectedCert.year}</p>
               </div>
-              <button type="button" className="modal-close" onClick={() => setSelectedCert(null)} aria-label="Close">×</button>
+              <button ref={closeBtnRef} type="button" className="modal-close" onClick={() => setSelectedCert(null)} aria-label="Close">×</button>
             </div>
             <div className="modal-body">
-              <img src={resolveAsset(selectedCert.image)} alt={`${selectedCert.title} certificate`} />
+              <CertImage cert={selectedCert} />
             </div>
           </div>
         </div>

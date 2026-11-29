@@ -240,8 +240,10 @@ ul, ol { list-style: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   border: 1.5px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -1004,8 +1006,10 @@ ul, ol { list-style: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -1222,7 +1226,7 @@ ul, ol { list-style: none; }
   .skills-grid { grid-template-columns: 1fr; }
   .achievement-item { grid-template-columns: 5rem 1fr; gap: 1.5rem; }
   .project-row { grid-template-columns: 3rem 1fr; }
-  .project-row-links { display: none; }
+  .project-row-links { grid-column: 2; margin-top: 0.25rem; }
   .certs-grid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -1239,7 +1243,7 @@ ul, ol { list-style: none; }
   .achievement-date { padding-top: 0; }
 
   .project-row { grid-template-columns: 2.5rem 1fr; gap: 0.75rem 1rem; }
-  .project-row-links { display: none; }
+  .project-row-links { grid-column: 2; }
 
   .certs-grid { grid-template-columns: 1fr; }
   .about-stats { grid-template-columns: repeat(2, 1fr); }
@@ -1253,6 +1257,7 @@ ul, ol { list-style: none; }
   .hero-name { font-size: clamp(2.5rem, 13.5vw, 3.75rem); }
   .about-stats { grid-template-columns: 1fr 1fr; }
   .project-row { grid-template-columns: 1fr; }
+  .project-row-links { grid-column: 1; }
   .project-row-num { display: none; }
 }
 
