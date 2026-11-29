@@ -24,8 +24,8 @@ const ATMOSPHERE_FRAGMENT = /* glsl */ `
 `;
 
 export default function EarthGlobe({
-  position = [3.6, -1.35, -3.5],
-  scale = 2.15,
+  position = [0, -2.95, 0],
+  scale = 2.75,
   reduced = false,
   dragRef,
 }) {
@@ -64,10 +64,9 @@ export default function EarthGlobe({
   useFrame((state, delta) => {
     if (!earthRef.current || !cloudsRef.current || !groupRef.current) return;
 
-    // Earth sits fixed in 3D space; once the camera advances past it (z < earth.z - 2.6),
-    // it is completely behind the camera and hidden from view.
-    const camZ = state.camera.position.z;
-    groupRef.current.visible = camZ > position[2] - 2.6;
+    // Earth remains fixed at its original world position [0, -2.95, 0].
+    // Once the camera flies forward past z = -3.1, Earth is completely behind the camera.
+    groupRef.current.visible = state.camera.position.z > position[2] - 3.1;
 
     if (dragRef?.current) {
       const d = dragRef.current;
@@ -94,13 +93,13 @@ export default function EarthGlobe({
     }
 
     if (!reduced) {
-      earthRef.current.rotation.y += delta * 0.04;
-      cloudsRef.current.rotation.y += delta * 0.055;
+      earthRef.current.rotation.y += delta * 0.045;
+      cloudsRef.current.rotation.y += delta * 0.062;
     }
   });
 
   return (
-    <group ref={groupRef} position={position} scale={scale} rotation={[0.16, -0.95, 0.08]}>
+    <group ref={groupRef} position={position} scale={scale} rotation={[0.18, -1.1, 0.08]}>
       {/* Earth surface */}
       <mesh ref={earthRef}>
         <sphereGeometry args={[1, 64, 64]} />
@@ -114,7 +113,7 @@ export default function EarthGlobe({
         />
       </mesh>
 
-      {/* Cloud layer */}
+      {/* Subtle cloud layer */}
       <mesh ref={cloudsRef}>
         <sphereGeometry args={[1.012, 48, 48]} />
         <meshStandardMaterial

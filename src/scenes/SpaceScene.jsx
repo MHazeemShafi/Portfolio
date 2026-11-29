@@ -8,17 +8,17 @@ import { isWebGLAvailable, prefersReducedMotion } from "../utils/webgl";
 
 function ForwardCameraRig({ journeyRef }) {
   const pointerRef = useRef({ x: 0, y: 0 });
-  const lookVec = useRef(new THREE.Vector3(0, 0, -20));
+  const lookVec = useRef(new THREE.Vector3(0, 0, 0));
 
   useEffect(() => {
     const onPointer = (e) => {
-      pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 0.35;
-      pointerRef.current.y = (e.clientY / window.innerHeight - 0.5) * 0.22;
+      pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 0.3;
+      pointerRef.current.y = (e.clientY / window.innerHeight - 0.5) * 0.18;
     };
     const onTouch = (e) => {
       if (e.touches?.[0]) {
-        pointerRef.current.x = (e.touches[0].clientX / window.innerWidth - 0.5) * 0.25;
-        pointerRef.current.y = (e.touches[0].clientY / window.innerHeight - 0.5) * 0.16;
+        pointerRef.current.x = (e.touches[0].clientX / window.innerWidth - 0.5) * 0.22;
+        pointerRef.current.y = (e.touches[0].clientY / window.innerHeight - 0.5) * 0.14;
       }
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -33,19 +33,19 @@ function ForwardCameraRig({ journeyRef }) {
     const cam = state.camera;
     const p = journeyRef?.current?.progress ?? 0;
 
-    // Genuine forward travel along -Z axis:
-    // Start: z = +6.5 (Earth at z = -3.5, offset [3.6, -1.35] ahead & to the side)
-    // Pass Earth around p ≈ 0.20 (cam.z = -3.5, safely 3.84 units away from Earth center)
-    // Earth passes behind camera (cam.z < -6.1) and disappears completely
-    // Continue forward into deep space through z = -42.0
-    const targetZ = THREE.MathUtils.lerp(6.5, -42.0, p);
+    // Start at exact original hero camera [0, 0.2, 5.2] looking toward [0, 0, 0].
+    // As scroll progresses, camera travels forward along -Z (5.2 -> -44.0)
+    // and stays safely above Earth's northern edge (y: 0.2 -> 0.45), passing by Earth
+    // without ever entering its geometry or atmosphere, then continuing into deep space.
+    const targetZ = THREE.MathUtils.lerp(5.2, -44.0, p);
+    const flybyLift = Math.min(1, p * 4.5) * 0.28;
 
     cam.position.x += (pointerRef.current.x - cam.position.x) * 0.045;
-    cam.position.y += (-pointerRef.current.y - cam.position.y) * 0.045;
+    cam.position.y += (0.2 + flybyLift - pointerRef.current.y - cam.position.y) * 0.06;
     cam.position.z += (targetZ - cam.position.z) * 0.12;
 
-    // Maintain consistent forward viewing direction along -Z
-    lookVec.current.set(cam.position.x * 0.3, cam.position.y * 0.3, cam.position.z - 20);
+    // Look ahead along the forward -Z axis (from [0, 0, 0] at start -> [0, flybyLift, cam.z - 5.2])
+    lookVec.current.set(cam.position.x * 0.3, flybyLift * 0.6, cam.position.z - 5.2);
     cam.lookAt(lookVec.current);
   });
 
@@ -76,17 +76,16 @@ export default function SpaceScene({ journeyRef, dragRef }) {
   const isMobile = viewport < 768;
   const isTablet = viewport >= 768 && viewport < 1024;
 
-  // Earth positioned ahead and to the side of the camera's forward trajectory (x=0, y=0)
-  // Guaranteed safe clearance (> 1.1 units outside outer atmosphere at closest approach)
-  const earthScale = isMobile ? 1.65 : isTablet ? 1.9 : 2.15;
-  const earthPos = isMobile ? [2.45, -1.55, -3.5] : isTablet ? [3.1, -1.45, -3.5] : [3.6, -1.35, -3.5];
+  // Exact original Earth scale and bottom-centered position
+  const earthScale = isMobile ? 2.0 : isTablet ? 2.35 : 2.75;
+  const earthPos = isMobile ? [0, -2.55, 0] : isTablet ? [0, -2.7, 0] : [0, -2.95, 0];
 
   return (
     <div className="space-bg" aria-hidden="true">
       <Canvas
         dpr={[1, 1.65]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        camera={{ position: [0, 0, 6.5], fov: 46, near: 0.1, far: 220 }}
+        camera={{ position: [0, 0.2, 5.2], fov: 42, near: 0.1, far: 220 }}
         frameloop={reduced ? "demand" : "always"}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener("webglcontextlost", (e) => {
@@ -96,8 +95,8 @@ export default function SpaceScene({ journeyRef, dragRef }) {
         }}
       >
         <ambientLight intensity={0.22} color="#9bb8ff" />
-        <directionalLight position={[6, 4, 5]} intensity={2.5} color="#fff7eb" />
-        <directionalLight position={[-5, -2, -2]} intensity={0.35} color="#3b82f6" />
+        <directionalLight position={[5.5, 3.2, 4.0]} intensity={2.6} color="#fff7eb" />
+        <directionalLight position={[-4.5, -1.5, -3.5]} intensity={0.35} color="#3b82f6" />
 
         <ForwardCameraRig journeyRef={journeyRef} />
 
