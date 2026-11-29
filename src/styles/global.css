@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    GLOBAL.CSS â€” Cosmic 3D Portfolio Styles
    Hazeem Shafi â€” Deep Space Editorial
    ========================================================================== */
@@ -500,7 +500,7 @@ ol {
 
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
   gap: clamp(2.5rem, 6vw, 5.5rem);
   align-items: center;
 }
@@ -512,7 +512,7 @@ ol {
 
 .about-portrait-wrap {
   position: relative;
-  width: clamp(240px, 28vw, 360px);
+  width: clamp(180px, 28vw, 360px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -581,7 +581,7 @@ ol {
    ================================================================ */
 .projects-stage {
   position: relative;
-  height: clamp(460px, 62vh, 660px);
+  height: clamp(400px, 62vh, 660px);
   overflow: visible;
 }
 
@@ -787,7 +787,7 @@ ol {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: radial-gradient(circle at 50% 50%, rgba(20, 34, 66, 0.16) 0%, rgba(4, 6, 12, 0.35) 75%);
-  overflow: hidden;
+  overflow: clip; /* clip but allow overflow: visible override in children via transforms */
 }
 
 .constellation-svg {
@@ -931,7 +931,7 @@ ol {
 
 .skills-stage {
   position: relative;
-  height: clamp(420px, 58vh, 580px);
+  height: clamp(360px, 58vh, 580px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: radial-gradient(circle at 50% 50%, rgba(28, 56, 112, 0.14) 0%, rgba(4, 6, 12, 0.35) 75%);
@@ -1054,7 +1054,7 @@ ol {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(300px, 42vw, 520px);
+  width: clamp(200px, 42vw, 520px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -1105,53 +1105,93 @@ ol {
 }
 
 /* ================================================================
-   RESPONSIVE BREAKPOINTS (360px -> 1920px)
+   RESPONSIVE BREAKPOINTS (320px -> 1920px)
    ================================================================ */
+
+/* ---- Tablet landscape / small laptop (≤1024px) ---- */
+@media (max-width: 1024px) {
+  .about-grid {
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .constellation-node-card {
+    max-width: clamp(200px, 30vw, 320px);
+  }
+}
+
+/* ---- Tablet portrait / wide-ish mobile (≤960px) ---- */
 @media (max-width: 960px) {
   .about-grid {
     grid-template-columns: 1fr;
   }
   .about-portrait-wrap {
-    width: clamp(210px, 46vw, 290px);
+    width: clamp(180px, 42vw, 280px);
+  }
+  /* Constellation: keep absolute layout but widen cards on tablet */
+  .constellation-node-card {
+    max-width: clamp(220px, 38vw, 340px);
+    padding: 0.8rem 1rem;
   }
 }
 
+/* ---- Mobile (≤768px) ---- */
 @media (max-width: 768px) {
   :root {
     --nav-height: 60px;
   }
+
+  /* Navigation */
   .nav-links {
     display: none;
   }
   .nav-trigger {
     display: flex;
   }
+
+  /* Hero */
   .hero {
     padding-top: 5.5rem;
+    padding-bottom: 5rem;
+  }
+
+  /* About — single column, portrait constrained */
+  .about-grid {
+    gap: 2rem;
+  }
+  .about-portrait-wrap {
+    width: clamp(160px, 56vw, 240px);
   }
   .about-row {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
+    grid-template-columns: 100px 1fr;
+    gap: 0.5rem;
   }
+  .about-row-label {
+    font-size: 0.65rem;
+  }
+
+  /* Projects */
   .projects-stage {
-    height: 350px;
+    height: 360px;
   }
   .planet-hover-card--portal {
-    width: min(360px, calc(100vw - 24px));
+    width: min(340px, calc(100vw - 24px));
     padding: 0.95rem 1.05rem;
   }
+  /* Show accessible mobile planet index */
   .planet-mobile-index {
     display: grid;
   }
   .planets-fallback {
     grid-template-columns: 1fr;
   }
+
+  /* Education constellation — reflow to stacked list on mobile */
   .constellation-map {
     min-height: auto;
     padding: 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    overflow: visible;
   }
   .constellation-svg {
     display: none;
@@ -1160,16 +1200,128 @@ ol {
     position: static;
     transform: none;
     max-width: 100%;
+    width: 100%;
   }
   .constellation-node-card:hover,
   .constellation-node-card.is-active {
     transform: none;
   }
+  .constellation-node-title {
+    font-size: 1.2rem;
+  }
+
+  /* Skills */
   .skills-stage {
-    height: 390px;
+    height: 360px;
   }
   .drag-hint {
     display: none;
+  }
+  .skills-filters {
+    gap: 0.4rem;
+  }
+  .filter-pill {
+    font-size: 0.65rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  /* Section headers */
+  .section-header-row {
+    gap: 1rem;
+  }
+  .section-caption {
+    max-width: 100%;
+    font-size: 0.7rem;
+  }
+
+  /* Contact orbit ring — clamp to viewport */
+  .final-orbit-ring {
+    width: min(260px, 72vw);
+  }
+  .final-name {
+    font-size: clamp(2rem, 10vw, 3.5rem);
+  }
+  .final-links {
+    gap: 0.75rem 1.25rem;
+  }
+}
+
+/* ---- Small mobile (≤480px) ---- */
+@media (max-width: 480px) {
+  .hero {
+    padding-top: 5rem;
+  }
+  .about-portrait-wrap {
+    width: clamp(140px, 60vw, 200px);
+  }
+  .about-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+    padding-block: 0.75rem;
+  }
+  .about-row-label {
+    color: var(--accent-blue-soft);
+  }
+  .projects-stage {
+    height: 320px;
+  }
+  .skills-stage {
+    height: 320px;
+  }
+  .planet-hover-card--portal {
+    width: calc(100vw - 20px);
+    padding: 0.85rem 0.95rem;
+  }
+  .constellation-node-card {
+    padding: 0.7rem 0.85rem;
+  }
+  .constellation-node-title {
+    font-size: 1.05rem;
+  }
+  .final-orbit-ring {
+    width: min(220px, 80vw);
+  }
+  .section-heading {
+    font-size: clamp(2rem, 7.5vw, 3.75rem);
+  }
+  .planets-fallback {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .nav-overlay-link {
+    font-size: clamp(1.9rem, 7vw, 2.75rem);
+  }
+}
+
+/* ---- Very small (≤360px) ---- */
+@media (max-width: 360px) {
+  :root {
+    --container-pad: 1rem;
+  }
+  .hero {
+    padding-top: 4.5rem;
+  }
+  .about-portrait-wrap {
+    width: 130px;
+  }
+  .projects-stage {
+    height: 290px;
+  }
+  .skills-stage {
+    height: 290px;
+  }
+  .planet-name-pill {
+    font-size: 0.6rem;
+    padding: 0.28rem 0.55rem;
+  }
+  .final-orbit-ring {
+    width: 190px;
+  }
+  .final-name {
+    font-size: 1.9rem;
+  }
+  .section-heading {
+    font-size: 1.9rem;
   }
 }
 

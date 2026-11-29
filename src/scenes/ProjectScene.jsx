@@ -1,8 +1,26 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import ProjectPlanet from "../components/3d/ProjectPlanet";
 import { isWebGLAvailable, prefersReducedMotion } from "../utils/webgl";
+
+const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(22)); // fov = 44 -> half = 22 deg
+
+function ResponsiveProjectCamera() {
+  useFrame((state) => {
+    const cam = state.camera;
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    // Span covers AirMesh (-4.56) to NexSight ring (+5.81) with breathing room
+    const requiredZ = Math.max(8.5, 6.2 / (aspect * TAN_HALF_FOV));
+    if (Math.abs(cam.position.z - requiredZ) > 0.01) {
+      cam.position.z += (requiredZ - cam.position.z) * 0.25;
+      cam.updateProjectionMatrix();
+    }
+  });
+
+  return null;
+}
 
 // Portal card — rendered in react-dom (outside R3F Canvas) directly into document.body
 function PlanetCard({
@@ -212,6 +230,7 @@ export default function ProjectScene({ projects }) {
         <ambientLight intensity={0.26} color="#9db8ff" />
         <directionalLight position={[6, 4, 5]} intensity={2.2} color="#fff6eb" />
         <directionalLight position={[-5, -3, -4]} intensity={0.35} color="#4d8dff" />
+        <ResponsiveProjectCamera />
 
         <Suspense fallback={null}>
           {projects.map((project) => (

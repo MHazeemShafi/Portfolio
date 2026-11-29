@@ -16,14 +16,14 @@ import * as THREE from "three";
 // Positions are carefully chosen to avoid Earth's horizon, the name region,
 // and each other. Asymmetric to look natural.
 const PLANET_DEFS = [
-  // Far right mid-distance — Mars-toned warm world
+  // Far right mid-distance — Mars-toned warm world (visible on desktop & tablet)
   { x:  14.5, y:  2.1, z: -18.0, r: 0.38, tex: "/textures/planets/2k_mars.jpg",    rot: 0.09, tx: 0.08, tz: 0.05 },
-  // Upper-left deep space — Neptune-blue cold giant
-  { x: -17.0, y:  5.4, z: -32.0, r: 0.52, tex: "/textures/planets/2k_neptune.jpg", rot: 0.06, tx: 0.12, tz: 0.03 },
-  // Lower-right deep — Saturn without rings (too far for rings to read)
+  // Upper-left deep space — Neptune-blue cold giant (visible on mobile & desktop, clear of name)
+  { x: -4.2,  y:  4.6, z: -26.0, r: 0.36, tex: "/textures/planets/2k_neptune.jpg", rot: 0.06, tx: 0.12, tz: 0.03 },
+  // Lower-right deep — Saturn without rings
   { x:  21.0, y: -3.8, z: -42.0, r: 0.65, tex: "/textures/planets/2k_saturn.jpg",  rot: 0.04, tx: 0.05, tz: 0.08 },
-  // Upper-center-right — tiny distant Mars fragment
-  { x:   6.8, y:  7.2, z: -25.0, r: 0.21, tex: "/textures/planets/2k_mars.jpg",    rot: 0.14, tx: 0.18, tz: 0.06 },
+  // Upper-right — tiny distant Mars fragment (visible on mobile & desktop, clear of name)
+  { x:  4.6,  y:  5.8, z: -24.0, r: 0.22, tex: "/textures/planets/2k_mars.jpg",    rot: 0.14, tx: 0.18, tz: 0.06 },
   // Far lower-left — Neptune in the depths
   { x: -11.5, y: -5.0, z: -55.0, r: 0.80, tex: "/textures/planets/2k_neptune.jpg", rot: 0.03, tx: 0.07, tz: 0.10 },
   // Mid right, slightly below center

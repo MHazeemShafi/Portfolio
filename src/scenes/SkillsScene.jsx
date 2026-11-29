@@ -4,6 +4,22 @@ import { Html, Line } from "@react-three/drei";
 import * as THREE from "three";
 import { isWebGLAvailable, prefersReducedMotion } from "../utils/webgl";
 
+const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(22));
+
+function ResponsiveSkillsCamera({ radius }) {
+  useFrame((state) => {
+    const cam = state.camera;
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    const requiredZ = Math.max(8.2, (radius * 1.48) / (Math.min(aspect, 1.4) * TAN_HALF_FOV));
+    if (Math.abs(cam.position.z - requiredZ) > 0.01) {
+      cam.position.z += (requiredZ - cam.position.z) * 0.25;
+      cam.updateProjectionMatrix();
+    }
+  });
+
+  return null;
+}
+
 const ACCENT_MAP = {
   blue: "#7eb6ff",
   teal: "#5eead4",
@@ -204,6 +220,7 @@ export default function SkillsScene({ skills, activeCategory }) {
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, isMobile ? 9.4 : 8.2], fov: 44 }}
       >
+        <ResponsiveSkillsCamera radius={isMobile ? 2.65 : 3.2} />
         <Suspense fallback={null}>
           <ConstellationGroup
             skills={skills}
