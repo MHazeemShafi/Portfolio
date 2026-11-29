@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
+const _screenVec = new THREE.Vector3();
+
 const RIM_VERT = /* glsl */ `
   varying vec3 vNormal;
   void main() {
@@ -42,6 +44,7 @@ export default function ProjectPlanet({ project, reduced = false }) {
   const atmosRef = useRef(null);
   const leaveTimerRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const [flippedAbove, setFlippedAbove] = useState(false);
 
   const { planet } = project;
 
@@ -128,6 +131,20 @@ export default function ProjectPlanet({ project, reduced = false }) {
       atmosRef.current.material.uniforms.uIntensity.value +=
         (targetRim - atmosRef.current.material.uniforms.uIntensity.value) * 0.1;
     }
+
+    // Viewport-aware card flip: project card-anchor world position to screen space.
+    // The Html anchor sits at [planet.x, planet.y - (radius + 0.45), planet.z].
+    _screenVec.set(
+      planet.position[0],
+      planet.position[1] - (planet.radius + 0.45),
+      planet.position[2]
+    );
+    _screenVec.project(state.camera);
+    // Convert NDC y to CSS pixel (top of viewport = 0, bottom = window.innerHeight)
+    const screenY = (1 - (_screenVec.y + 1) / 2) * window.innerHeight;
+    // Estimated card height (px): pill + gap + card = ~180px
+    const CARD_H = 182;
+    setFlippedAbove(screenY + CARD_H + 24 > window.innerHeight);
   });
 
   return (
@@ -215,7 +232,7 @@ export default function ProjectPlanet({ project, reduced = false }) {
             href={project.repository}
             target="_blank"
             rel="noopener noreferrer"
-            className={`planet-hover-card cursor-target${hovered ? " is-visible" : ""}`}
+            className={`planet-hover-card cursor-target${hovered ? " is-visible" : ""}${flippedAbove ? " is-above" : ""}`}
             tabIndex={hovered ? 0 : -1}
             aria-hidden={!hovered}
           >

@@ -682,6 +682,16 @@ ol {
   transform: translateX(-50%) translateY(0);
 }
 
+/* Flip card above the planet name pill when viewport space below is insufficient */
+.planet-hover-card.is-above {
+  top: auto;
+  bottom: calc(100% + 0.65rem);
+  transform: translateX(-50%) translateY(-6px);
+}
+.planet-hover-card.is-above.is-visible {
+  transform: translateX(-50%) translateY(0);
+}
+
 .planet-hover-cat {
   font-family: var(--font-mono);
   font-size: 0.64rem;
