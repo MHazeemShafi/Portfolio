@@ -1371,3 +1371,155 @@ ol {
   }
 }
 
+
+/* ================================================================
+   CINEMATIC JOURNEY — scroll-led story treatment
+   The 3D scene remains continuous; chapters are editorial overlays.
+   ================================================================ */
+.cinematic-scene {
+  background:
+    radial-gradient(ellipse at 50% 78%, rgba(126, 92, 65, 0.16), transparent 58%),
+    #050914;
+}
+.cinematic-scene canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.cinematic-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 6, 12, 0.12), transparent 38%, rgba(5, 9, 13, 0.16));
+}
+.cinematic-fallback-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -28%;
+  height: 58%;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, #59664d, #202b29 68%);
+  box-shadow: 0 -35px 90px rgba(201, 139, 87, 0.12);
+}
+.app-shell {
+  --story-ink: #f3eee4;
+  --story-muted: #b5b2a8;
+}
+.main-content > .section {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(7rem, 12vh, 10rem) clamp(4rem, 8vh, 6rem);
+  isolation: isolate;
+}
+.main-content > .hero {
+  min-height: 100svh;
+  justify-content: flex-start;
+  padding-top: clamp(8rem, 18vh, 13rem);
+}
+.main-content > .section:not(.hero)::before {
+  content: "";
+  position: absolute;
+  inset: 8% 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(5, 9, 16, 0.82), rgba(5, 9, 16, 0.48) 62%, rgba(5, 9, 16, 0.16));
+  opacity: 0.82;
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 82%, transparent);
+}
+.main-content > .section .container {
+  position: relative;
+  z-index: 2;
+}
+.hero-content {
+  align-items: flex-start;
+  text-align: left;
+}
+.hero-title {
+  max-width: 9ch;
+  text-wrap: balance;
+  text-shadow: 0 4px 42px rgba(0, 0, 0, 0.48);
+}
+.hero::after {
+  content: "A SMALL JOURNEY THROUGH A BIGGER WORLD";
+  position: absolute;
+  left: var(--container-pad);
+  bottom: clamp(5rem, 10vh, 7rem);
+  color: rgba(243, 238, 228, 0.66);
+  font: 0.68rem/1.5 var(--font-mono);
+  letter-spacing: 0.18em;
+}
+.section-eyebrow {
+  color: #d6a77c;
+}
+.section-heading,
+.final-name {
+  text-shadow: 0 3px 28px rgba(0, 0, 0, 0.42);
+}
+.about-portrait-frame {
+  border-radius: 2px;
+  border-color: rgba(220, 192, 156, 0.42);
+  box-shadow: 12px 12px 0 rgba(193, 139, 91, 0.12);
+}
+.about-orbital-arc {
+  opacity: 0.35;
+}
+.constellation-map,
+.skills-stage,
+.projects-stage {
+  border-radius: 3px;
+  border-color: rgba(220, 192, 156, 0.2);
+  background-color: rgba(7, 12, 17, 0.42);
+  backdrop-filter: blur(3px);
+}
+.constellation-node-card,
+.planet-mobile-link,
+.skills-accessible-item {
+  border-radius: 3px;
+  background: rgba(7, 12, 17, 0.82);
+}
+.planet-name-pill,
+.planet-hover-card {
+  border-radius: 3px;
+}
+.final-orbit-ring {
+  border-color: rgba(214, 167, 124, 0.2);
+}
+.final-link,
+.nav-link,
+.nav-logo {
+  color: #d5d0c5;
+}
+.nav.is-scrolled {
+  background: rgba(5, 9, 14, 0.82);
+  border-bottom-color: rgba(220, 192, 156, 0.18);
+}
+.scroll-progress-bar {
+  background: linear-gradient(90deg, #bd8057, #e0c39a);
+}
+@media (max-width: 768px) {
+  .main-content > .section {
+    min-height: auto;
+    padding-block: 6.5rem 5.5rem;
+  }
+  .main-content > .hero {
+    min-height: 100svh;
+    padding-top: 8rem;
+  }
+  .main-content > .section:not(.hero)::before {
+    inset: 4% 0;
+    background: rgba(5, 9, 16, 0.68);
+  }
+  .hero::after {
+    max-width: 24ch;
+    bottom: 4.7rem;
+    line-height: 1.8;
+  }
+  .cinematic-scene canvas {
+    opacity: 0.82;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-scene canvas { display: none; }
+  .cinematic-scene { background: #101820; }
+}
