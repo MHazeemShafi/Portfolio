@@ -88,6 +88,6 @@ src/
 - B.E. Computer Science & Engineering, P.A. College of Engineering (2025–2029)
 - GHSS Paravanadukam (2024–2025)
 
-## License
+## Licensing
 
-The source code is available under the MIT License. Third-party assets remain under their respective licences.
+No project-wide source licence is declared yet. Every external model, texture, font or sound added to the project will have its original creator and licence recorded here before release.
