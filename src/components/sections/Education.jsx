@@ -44,13 +44,13 @@ export default function Education() {
       <div className="container">
         <div className="section-header-row">
           <div>
-            <span className="section-eyebrow">03 / CONSTELLATION LOG</span>
+            <span className="section-eyebrow">02 / FIELD NOTES</span>
             <h2 className="section-heading" id="experience-heading">
               Experience &amp; Education
             </h2>
           </div>
           <p className="section-caption">
-            Academic trajectory mapped across connected celestial nodes.
+            The places that shaped the route so far.
           </p>
         </div>
 

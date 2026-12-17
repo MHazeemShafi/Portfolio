@@ -75,7 +75,9 @@ export default function Hero({ dragRef, starActivityRef }) {
       onPointerLeave={onPointerUp}
     >
       <div className="container hero-content">
+        <span className="hero-kicker">A COMPUTER SCIENCE JOURNEY</span>
         <h1 className="hero-title" ref={titleRef}>Hazeem Shafi</h1>
+        <p className="hero-intro">Computer science student exploring software development, the web and machine learning.</p>
       </div>
 
       <a

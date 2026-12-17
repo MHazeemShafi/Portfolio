@@ -31,13 +31,13 @@ export default function Projects() {
       <div className="container">
         <div className="section-header-row">
           <div>
-            <span className="section-eyebrow">02 / PLANETARY SYSTEM</span>
+            <span className="section-eyebrow">04 / WORLDS BUILT</span>
             <h2 className="section-heading" id="projects-heading">
               Projects
             </h2>
           </div>
           <p className="section-caption">
-            Hover a planet to inspect its mission brief. Click any planet to open its GitHub repository.
+            Explore each project as its own small world. Select one to open the repository.
           </p>
         </div>
 
