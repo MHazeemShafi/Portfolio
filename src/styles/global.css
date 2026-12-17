@@ -1523,3 +1523,23 @@ ol {
   .cinematic-scene canvas { display: none; }
   .cinematic-scene { background: #101820; }
 }
+
+.hero-kicker {
+  display: block;
+  margin-bottom: 1.15rem;
+  color: #d6a77c;
+  font: 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.hero-intro {
+  max-width: 39ch;
+  margin-top: 1.35rem;
+  color: rgba(243, 238, 228, 0.82);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+@media (max-width: 768px) {
+  .hero-intro { max-width: 31ch; }
+}
