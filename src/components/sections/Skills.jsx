@@ -38,7 +38,7 @@ export default function Skills() {
       <div className="container">
         <div className="section-header-row">
           <div>
-            <span className="section-eyebrow">04 / CONSTELLATION</span>
+            <span className="section-eyebrow">03 / TOOLKIT</span>
             <h2 className="section-heading" id="skills-heading">
               Skills
             </h2>
@@ -46,7 +46,7 @@ export default function Skills() {
 
           <div className="skills-controls-right">
             <span className="drag-hint" aria-hidden="true">
-              DRAG TO SPIN
+              EXPLORE THE TOOLKIT
             </span>
             <button
               type="button"
