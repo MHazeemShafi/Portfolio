@@ -46,18 +46,21 @@ export default function App() {
   useEffect(() => {
     const element = mainRef.current;
     if (!element) return undefined;
-    const trigger = ScrollTrigger.create({
-      trigger: element,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: 0.8,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => { journeyRef.current.progress = self.progress; },
+    const journey = gsap.timeline({
+      scrollTrigger: {
+        trigger: element,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+      },
     });
+    journey.to(journeyRef.current, { progress: 1, ease: "none", duration: 1 });
     const sync = () => ScrollTrigger.refresh();
     window.addEventListener("load", sync, { once: true });
     return () => {
-      trigger.kill();
+      journey.scrollTrigger?.kill();
+      journey.kill();
       window.removeEventListener("load", sync);
     };
   }, []);
