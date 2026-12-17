@@ -212,11 +212,6 @@ export default function CinematicScene({ journeyRef, onSceneReady }) {
 
   useEffect(() => {
     onSceneReady?.();
-    const handleContextLost = (event) => {
-      event.preventDefault();
-      setWebgl(false);
-    };
-    return () => {};
   }, [onSceneReady]);
 
   if (!webgl) {
