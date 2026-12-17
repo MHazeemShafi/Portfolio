@@ -2,7 +2,7 @@
 
 # Hazeem Shafi — Personal Portfolio
 
-An interactive 3D cosmic developer portfolio featuring a realistic photographic starfield, scroll-driven deep-space camera journey, and WebGL planetary showcases.
+A scroll-led 3D portfolio that follows one continuous journey: an asteroid approaches Earth, a small dinosaur runs through a changing world, and each chapter reveals a part of the developer's work.
 
 [Live Website](https://hazeemshafi.vercel.app/) · [GitHub Profile](https://github.com/MHazeemShafi)
 
@@ -86,3 +86,22 @@ An interactive 3D cosmic developer portfolio featuring a realistic photographic 
 - **Education Constellation:** Connected SVG node map and responsive mobile cards presenting verified academic milestones.
 - **Interactive 3D Skills Sphere:** Draggable 3D typography constellation with category filtering (`ALL`, `AI / ML`, `FRONTEND`, `BACKEND`, `TOOLS`) and a toggleable accessible list view.
 - **Minimal Contact Destination:** Transparent deep-space closing section with one-click email clipboard copy and verified external links.
+
+
+## Cinematic Journey
+
+The page uses one shared scroll progress value to drive the 3D environment from space into a prehistoric landscape. The camera, incoming asteroid, ground reveal, and original dinosaur character respond to the same scroll position, so scrolling upward reverses the sequence naturally.
+
+The dinosaur is an original character assembled from Three.js geometry in `src/scenes/CinematicScene.jsx`. It is authored in code for this project; it is not an AI-generated image, downloaded model, or stock character. Existing Earth and planetary texture files remain part of the project.
+
+### Motion and accessibility
+
+- The story is driven by GSAP ScrollTrigger and the existing Lenis scroll integration.
+- The 3D scene is a persistent background behind semantic HTML sections; project links, education details, skills, and contact information remain real selectable content.
+- The existing navigation and skip link remain available.
+- A CSS fallback is used when WebGL is unavailable, and reduced-motion preferences disable the animated canvas.
+- Mobile uses a lower device-pixel ratio to reduce GPU load.
+
+### Asset policy
+
+No AI-generated visual assets are used. The new dinosaur and impact environment are authored from Three.js primitives in source. Existing planetary textures retain their original attributions and licences as recorded in `AGENTS.md`; do not redistribute or replace those files without preserving their source credits.
