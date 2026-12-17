@@ -1,88 +1,93 @@
-<div align="center">
+# Hazeem Shafi — Interactive 3D Portfolio
 
-# Hazeem Shafi — Personal Portfolio
+A compact third-person portfolio world built with React, Three.js and React Three Fiber. Explore a small island on foot, approach landmarks and open the portfolio information attached to each place.
 
-An interactive 3D cosmic developer portfolio featuring a realistic photographic starfield, scroll-driven deep-space camera journey, and WebGL planetary showcases.
+[Live website](https://hazeemshafi.vercel.app/) · [GitHub profile](https://github.com/MHazeemShafi)
 
-[Live Website](https://hazeemshafi.vercel.app/) · [GitHub Profile](https://github.com/MHazeemShafi)
+## Experience
 
-<br />
+The portfolio is designed as one small explorable environment rather than a conventional page with a 3D hero. Five locations contain the core information:
 
-![React](https://img.shields.io/badge/React_19-0A0F1C?style=flat-square&logo=react&logoColor=61DAFB)
-![Three.js](https://img.shields.io/badge/Three.js-0A0F1C?style=flat-square&logo=threedotjs&logoColor=FFFFFF)
-![Vite](https://img.shields.io/badge/Vite_8-0A0F1C?style=flat-square&logo=vite&logoColor=646CFF)
-![GSAP](https://img.shields.io/badge/GSAP_3-0A0F1C?style=flat-square&logo=greensock&logoColor=88CE02)
-![CSS3](https://img.shields.io/badge/Pure_CSS-0A0F1C?style=flat-square&logo=css3&logoColor=4D8DFF)
-![Vitest](https://img.shields.io/badge/Vitest-0A0F1C?style=flat-square&logo=vitest&logoColor=6E9F18)
-![ESLint](https://img.shields.io/badge/ESLint-0A0F1C?style=flat-square&logo=eslint&logoColor=4B32C3)
-![Vercel](https://img.shields.io/badge/Vercel-0A0F1C?style=flat-square&logo=vercel&logoColor=FFFFFF)
+- **About** — profile and introduction
+- **Education** — verified academic history
+- **Workshop** — skills and tools
+- **Projects** — AirMesh, PixelShrink and NexSight
+- **Contact** — email, GitHub and LinkedIn
 
-</div>
+### Controls
 
----
+| Input | Action |
+|---|---|
+| W / A / S / D | Move |
+| Arrow keys | Move |
+| E | Interact with the nearby landmark |
+| Escape | Close an open panel |
+| Touch directional pad | Move on mobile |
+| On-screen interaction prompt | Open a nearby location |
 
-## Technology Stack
+The location rail also provides direct access to every section, so visitors are never forced to navigate the world to reach important information.
 
-| Category | Technology | Role in Project |
-|---|---|---|
-| **Frontend Framework** | [React 19](https://react.dev/) & [React DOM](https://react.dev/) | Component architecture, `React.lazy` + `Suspense` scene splitting, and `createPortal` overlays |
-| **Core Languages** | JavaScript (ES Modules), JSX, HTML5 | Application logic, declarative 3D/UI components, and semantic landmark structure |
-| **3D Graphics & Rendering** | [Three.js](https://threejs.org/) | WebGL scene graph, `BufferGeometry`, `Points`, custom GLSL `ShaderMaterial`, and planetary meshes |
-| **React 3D Renderer** | [React Three Fiber](https://r3f.docs.pmnd.rs/) | Declarative Three.js `<Canvas>`, frame-loop updates (`useFrame`), and camera/viewport sizing (`useThree`) |
-| **3D Helpers** | [Drei](https://drei.docs.pmnd.rs/) | Texture loading (`useTexture`), 3D-projected DOM labels (`Html`), and constellation edge rendering (`Line`) |
-| **Animation & Scroll** | [GSAP](https://gsap.com/) + `ScrollTrigger` | Scrubbed forward camera journey timeline, viewport section reveals, and `quickTo` cursor snapping |
-| **Smooth Scrolling** | [Lenis](https://lenis.darkroom.engineering/) | Inertial smooth scrolling synchronized with GSAP `ScrollTrigger` |
-| **Styling System** | Pure CSS | Custom CSS design tokens, fluid `clamp()` scales, responsive breakpoints, and accessibility states |
-| **Build Tooling** | [Vite 8](https://vite.dev/) & `@vitejs/plugin-react` | Module bundling and Rolldown manual vendor chunking (`three`, `@react-three`, `gsap`/`lenis`) |
-| **Code Quality & Testing** | [ESLint 10](https://eslint.org/) & [Vitest](https://vitest.dev/) | Static code/hook analysis (`eslint-plugin-react-hooks`) and dataset validation tests |
-| **Deployment** | [Vercel](https://vercel.com/) | Production hosting at [hazeemshafi.vercel.app](https://hazeemshafi.vercel.app/) |
+## Technology
 
----
+- React 19 and Vite 8
+- Three.js and React Three Fiber
+- Drei for 3D-projected landmark labels
+- Pure CSS for the interface and responsive controls
+- Vercel deployment
 
-## 3D and Visual Technologies
+## Accessibility and performance
 
-- **Earth & Distant Planets:** Built with `Three.js` sphere geometries, surface diffuse/normal/specular maps, animated cloud layers, and custom GLSL Fresnel atmospheric rim shaders (`EarthGlobe` and `DistantPlanets`).
-- **Photographic Starfield:** GPU-accelerated `THREE.Points` particle system (`5,800` desktop / `2,200` mobile stars) using a power-law size distribution, restrained astronomical color palette, crisp pinpoint falloff shader, and infinite Z-corridor depth wrapping.
-- **Milky Way Dust & Sensor Grain:** Procedural 4-octave FBM GLSL shader backdrop (`MilkyWayDust`) rendering faint diagonal dust bands, dark rifts, and static fine photographic grain behind the starfield.
-- **User-Controlled 4-Way Parallax:** Vertex-shader depth parallax driven by pointer and touch coordinates that smoothly returns to neutral when idle, keeping Earth independent of pointer movement.
-- **Scroll-Driven Camera Journey:** `ForwardCameraRig` interpolates the shared scene camera along the `-Z` axis via GSAP `ScrollTrigger`, flying past Earth's northern limb into deep space.
-- **Coordinated Initial Reveal:** Multi-stage WebGL and CSS opacity reveal transitioning from deep-space darkness to starfield, Earth and distant planets, hero typography, and interface chrome while honoring `prefers-reduced-motion`.
-- **Interactive 3D Showcases:** Dedicated lazy-loaded WebGL scenes for the rotating planetary project showcase (`ProjectScene`) and draggable Fibonacci-sphere skills constellation (`SkillsScene`), with static cosmic fallbacks when WebGL is unavailable.
+- Keyboard movement and direct section navigation
+- Touch controls for mobile devices
+- Semantic content panels and a skip-to-content path
+- Reduced visual motion where supported
+- Adaptive device pixel ratio and a deliberately compact scene
 
----
+## Assets and licensing
 
-## UI and Design
+The current environment and player silhouette are built from Three.js geometry; no AI-generated images, models or textures are used. The player is a functional prototype, not the final character asset. The next asset pass will replace it with a human-created, appropriately licensed animated character and add a matching environment kit. Asset provenance and the exact licence will be recorded here before those files are shipped.
 
-- **Styling Architecture:** Hand-authored CSS (`variables.css` and `global.css`) with zero external CSS frameworks, custom dark-space color tokens (`#04060c` base, `#f4f6fb` / `#9ca8bd` high-contrast typography), and `44×44px` minimum touch targets.
-- **Typography:** Loaded from [Google Fonts](https://fonts.google.com/):
-  - **Cormorant Garamond** — editorial display serif for hero and section headings
-  - **Inter** — clean sans-serif for body copy and descriptions
-  - **IBM Plex Mono** — technical metadata, coordinates, and navigation labels
-- **Custom Target Cursor:** Delegated corner-snapping cursor (`TargetCursor`) adapted from [React Bits](https://reactbits.dev/animations/target-cursor) using GSAP `quickTo`, automatically disabled on coarse pointers and reduced-motion preferences.
-- **Icons & Vector Graphics:** Inline `<svg>` vector icons for GitHub, LinkedIn, and email links, alongside custom SVG geometry for the portrait orbital arc and education constellation map.
-- **Accessibility & Responsive Layout:** Skip-to-content link, `Escape`-dismissible mobile navigation drawer, keyboard-accessible project repository index, toggleable accessible skills list, and responsive breakpoints spanning `360px` to `1920px`.
+Existing texture assets in the repository are retained from the previous portfolio version:
+- Planet textures: [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0).
+- Earth and lunar textures: existing Three.js / NASA public planetary texture resources.
 
----
+## Local development
 
-## Assets and Resources
+```bash
+npm install
+npm run dev
+```
 
-| Asset Type | Resource | Source / Attribution |
-|---|---|---|
-| **Earth Texture Maps** | `earth_atmos_2048.jpg`, `earth_normal_2048.jpg`, `earth_specular_2048.jpg`, `earth_clouds_1024.png` | Three.js / NASA public planetary texture maps |
-| **Planetary Texture Maps** | `2k_mars.jpg`, `2k_neptune.jpg`, `2k_saturn.jpg`, `2k_saturn_ring_alpha.png` | [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0) |
-| **Lunar Bump Map** | `moon_1024.jpg` | Three.js / NASA public planetary texture maps |
-| **Procedural Shaders** | Starfield pinpoint, Milky Way FBM dust, photographic grain, and Fresnel atmosphere shaders | Custom GLSL shaders authored in-project |
-| **Fonts** | Cormorant Garamond, Inter, IBM Plex Mono | [Google Fonts](https://fonts.google.com/) |
-| **Images & Branding** | `profile.jpg` (About portrait) and `favicon.svg` | Personal portfolio assets |
+Production build:
 
----
+```bash
+npm run build
+npm run lint
+npm test
+```
 
-## Project Features
+## Project structure
 
-- **Gradual Cosmic Reveal:** Staged emergence from darkness across the 3D starfield, Earth, distant planets, landing title, and navigation.
-- **Interactive Astronomical Starfield:** Depth-layered pinpoint stars, faint Milky Way dust, and 4-direction pointer parallax that settles cleanly when idle.
-- **Independent 3D Earth & Forward Journey:** Stationary foreground Earth composition with drag-to-spin interaction and a scroll-driven camera flyby into deep space.
-- **Planetary Project Showcase:** Rotating 3D textured planets (`AirMesh`, `PixelShrink`, `NexSight`) with viewport-aware portal hover cards, direct GitHub links, and a touch-friendly mobile index.
-- **Education Constellation:** Connected SVG node map and responsive mobile cards presenting verified academic milestones.
-- **Interactive 3D Skills Sphere:** Draggable 3D typography constellation with category filtering (`ALL`, `AI / ML`, `FRONTEND`, `BACKEND`, `TOOLS`) and a toggleable accessible list view.
-- **Minimal Contact Destination:** Transparent deep-space closing section with one-click email clipboard copy and verified external links.
+```
+src/
+  App.jsx                  Portfolio UI, panels and input handling
+  scenes/
+    ExplorerWorld.jsx      Island, player movement, camera and landmarks
+  data/
+    projects.js            Verified project information
+    education.js           Verified education history
+    skills.js              Skills and tools
+  styles/
+    global.css             Responsive experience and panel styling
+    variables.css          Shared design tokens
+```
+
+## Verified profile information
+
+- Hazeem Shafi
+- B.E. Computer Science & Engineering, P.A. College of Engineering (2025–2029)
+- GHSS Paravanadukam (2024–2025)
+
+## Licensing
+
+No project-wide source licence is declared yet. Every external model, texture, font or sound added to the project will have its original creator and licence recorded here before release.
