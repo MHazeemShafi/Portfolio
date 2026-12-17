@@ -39,7 +39,7 @@ function Ground() {
   </group>;
 }
 
-function Human({ groupRef, movingRef }) {
+function Human({ movingRef }) {
   const leftLeg = useRef(), rightLeg = useRef(), leftArm = useRef(), rightArm = useRef(), torso = useRef();
   useFrame(({clock}) => {
     const t = clock.elapsedTime * 9;
@@ -50,7 +50,7 @@ function Human({ groupRef, movingRef }) {
     if(rightArm.current) rightArm.current.rotation.x = swing * .7;
     if(torso.current) torso.current.position.y = 1.13 + (movingRef.current ? Math.abs(Math.sin(t*2))*.025 : Math.sin(clock.elapsedTime*1.5)*.012);
   });
-  return <group ref={groupRef}>
+  return <group>
     <group ref={torso} position-y={1.13}>
       <mesh castShadow><capsuleGeometry args={[.28,.48,5,8]}/><meshStandardMaterial color="#d8a56e" roughness={.86}/></mesh>
       <mesh position={[0,.56,0]} castShadow><sphereGeometry args={[.205,12,10]}/><meshStandardMaterial color="#c78e68" roughness={.9}/></mesh>
@@ -78,9 +78,8 @@ function Landmark({ item, active, onSelect }) {
   </group>;
 }
 
-function Player({ moveInput, onNearbyChange, nearbyId }) {
+function Player({ moveInput, onNearbyChange }) {
   const group = useRef(), moving = useRef(false), heading = useRef(0), lastNearby = useRef("");
-  const velocity = useRef(new THREE.Vector3());
   useEffect(() => {
     const down = (e) => { if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD"].includes(e.code)) e.preventDefault(); };
     window.addEventListener("keydown", down, { passive:false });
@@ -112,11 +111,10 @@ function Player({ moveInput, onNearbyChange, nearbyId }) {
     const next = nearest && dist < 2.7 ? nearest.id : "";
     if(next !== lastNearby.current) { lastNearby.current=next; onNearbyChange(next || null); }
   });
-  return <group ref={group} position={[0,0,1.5]}><Human groupRef={undefined} movingRef={moving}/></group>;
+  return <group ref={group} position={[0,0,1.5]}><Human movingRef={moving}/></group>;
 }
 
 function Scene({ moveInput, onNearbyChange, onSelect, activeId }) {
-  const playerRef = useRef();
   return <>
     <color attach="background" args={["#a9c2b5"]}/>
     <fog attach="fog" args={["#a9c2b5",18,34]}/>
