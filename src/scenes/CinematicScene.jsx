@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import EarthGlobe from "../components/3d/EarthGlobe";
@@ -167,7 +167,9 @@ function JourneyWorld({ journeyRef, reduced }) {
       <ambientLight intensity={0.62} color="#a8b8c7" />
       <directionalLight position={[4, 5, 6]} intensity={2.2} color="#f5d6ad" />
       <directionalLight position={[-5, 1, -3]} intensity={0.7} color="#7b9db8" />
-      <EarthGlobe position={[0, -2.65, -3.4]} scale={2.55} reduced={reduced} revealRef={{ current: { earth: 1 } }} />
+      <Suspense fallback={null}>
+        <EarthGlobe position={[0, -2.65, -3.4]} scale={2.55} reduced={reduced} revealRef={{ current: { earth: 1 } }} />
+      </Suspense>
       <group ref={asteroid} position={[4.8, 4.1, -1.8]}>
         <mesh material={rockMaterial}>
           <dodecahedronGeometry args={[0.62, 1]} />
