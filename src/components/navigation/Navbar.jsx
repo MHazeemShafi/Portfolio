@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 const NAV_ITEMS = [
   { label: "ABOUT", id: "about" },
-  { label: "PROJECTS", id: "projects" },
-  { label: "EXPERIENCE", id: "experience" },
+  { label: "EDUCATION", id: "experience" },
   { label: "SKILLS", id: "skills" },
+  { label: "PROJECTS", id: "projects" },
   { label: "CONTACT", id: "contact" },
 ];
 
