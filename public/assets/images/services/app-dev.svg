@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#111113"/>
+  <rect x="28" y="28" width="744" height="464" stroke="#174BFF" stroke-width="1.5"/>
+  <g stroke="#F3F1EB" stroke-opacity="0.1">
+    <path d="M28 110H772M28 410H772M260 110V410M540 110V410"/>
+  </g>
+  <rect x="84" y="160" width="240" height="190" stroke="#F3F1EB" stroke-opacity="0.35"/>
+  <rect x="356" y="160" width="360" height="190" fill="#174BFF" fill-opacity="0.14" stroke="#174BFF"/>
+  <text x="56" y="78" fill="#F3F1EB" font-family="monospace" font-size="16" letter-spacing="3">02 // APPLICATION DEVELOPMENT</text>
+  <text x="56" y="458" fill="#858585" font-family="monospace" font-size="13" letter-spacing="2">CUSTOM APPS · INTERFACES · INTEGRATION</text>
+</svg>

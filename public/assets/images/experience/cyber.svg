@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0E0E10"/>
+  <rect x="24" y="24" width="752" height="452" stroke="#F3F1EB" stroke-opacity="0.22"/>
+  <rect x="64" y="120" width="672" height="260" stroke="#174BFF" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="400" y="245" text-anchor="middle" fill="#F3F1EB" font-family="sans-serif" font-size="28" font-weight="700" letter-spacing="3">04 // CODE IT. SECURE IT.</text>
+  <text x="400" y="285" text-anchor="middle" fill="#174BFF" font-family="monospace" font-size="14" letter-spacing="2">DEVELOPMENT &amp; CYBER AWARENESS WORKSHOP</text>
+</svg>

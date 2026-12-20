@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#0D0D0F"/>
+  <g stroke="#F3F1EB" stroke-opacity="0.08" stroke-width="1">
+    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200"/>
+    <path d="M200 0V750M400 0V750M600 0V750M800 0V750M1000 0V750"/>
+  </g>
+  <rect x="64" y="64" width="1072" height="622" stroke="#F3F1EB" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="600" cy="375" r="190" stroke="#174BFF" stroke-width="2" stroke-dasharray="6 6"/>
+  <circle cx="600" cy="375" r="125" stroke="#174BFF" stroke-width="1.5" stroke-opacity="0.6"/>
+  <circle cx="600" cy="375" r="55" fill="#174BFF" fill-opacity="0.22" stroke="#174BFF" stroke-width="2"/>
+  <circle cx="600" cy="375" r="10" fill="#174BFF"/>
+  <path d="M140 530 L260 470 L360 495 L480 410 L600 375 L730 430 L860 320 L980 355 L1070 260" stroke="#F3F1EB" stroke-width="2.5"/>
+  <circle cx="860" cy="320" r="7" fill="#174BFF" stroke="#F3F1EB" stroke-width="2"/>
+  <text x="96" y="118" fill="#F3F1EB" font-family="monospace" font-size="18" letter-spacing="4">01 // AIRMESH TELEMETRY</text>
+  <text x="96" y="150" fill="#858585" font-family="monospace" font-size="14" letter-spacing="2">REAL-TIME AQI · SUPABASE · LEAFLET · RECHARTS</text>
+  <text x="96" y="640" fill="#174BFF" font-family="monospace" font-size="14" letter-spacing="3">ENVIRONMENTAL MONITORING &amp; AI ALERTS</text>
+  <text x="920" y="640" fill="#858585" font-family="monospace" font-size="14" letter-spacing="2">PLATE 01 / 03</text>
+</svg>
