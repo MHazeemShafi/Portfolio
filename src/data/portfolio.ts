@@ -65,8 +65,28 @@ export const PERSONAL_INFO = {
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'airmesh',
+    id: 'findit',
     number: '01',
+    category: 'Windows Desktop Search',
+    title: 'FINDIT',
+    description:
+      'A local-first Windows search application designed to make finding files and their contents faster through a floating, keyboard-driven interface.',
+    features: [
+      'Quick search with the Alt + Space shortcut',
+      'Exact, partial, prefix, and typo-tolerant file-name matching',
+      'Full-text search across supported documents and code files',
+      'Filters for file type, folder, size, and modified date',
+      'Compact and expanded result previews',
+      'Local indexing with portable mode',
+    ],
+    technologies: ['C#', '.NET 10', 'WPF', 'React', 'Vite', 'SQLite FTS5'],
+    repoUrl: 'https://github.com/MHazeemShafi/FINDIT',
+    image: '/assets/images/projects/findit.svg',
+    plateNote: 'Windows desktop application · Local-first search',
+  },
+  {
+    id: 'airmesh',
+    number: '02',
     category: 'Air Quality Monitoring Platform',
     title: 'AIRMESH',
     description:
@@ -84,7 +104,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'nexvision',
-    number: '02',
+    number: '03',
     category: 'Computer Vision Application',
     title: 'NEXVISION',
     description:
@@ -101,7 +121,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'pixelshrink',
-    number: '03',
+    number: '04',
     category: 'Browser-Based Image Compression Tool',
     title: 'PIXELSHRINK',
     description:
