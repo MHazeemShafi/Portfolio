@@ -70,7 +70,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Windows Desktop Search',
     title: 'FINDIT',
     description:
-      'A local-first Windows search application designed to make finding files and their contents faster through a floating, keyboard-driven interface.',
+      'Windows file search with content indexing, typo-tolerant matching, filters, and result previews.',
     features: [
       'Quick search with the Alt + Space shortcut',
       'Exact, partial, prefix, and typo-tolerant file-name matching',
