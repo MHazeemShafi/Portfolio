@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">FindIt desktop search interface</title>
+  <desc id="desc">A dark desktop search window with a search field and a short list of local file results.</desc>
+  <rect width="1200" height="720" fill="#101114"/>
+  <circle cx="1010" cy="110" r="230" fill="#174BFF" opacity=".12"/>
+  <rect x="180" y="120" width="840" height="480" rx="20" fill="#191b20" stroke="#ffffff" stroke-opacity=".14"/>
+  <rect x="180" y="120" width="840" height="58" rx="20" fill="#22252c"/>
+  <circle cx="218" cy="149" r="6" fill="#ff6b6b"/>
+  <circle cx="241" cy="149" r="6" fill="#f5c451"/>
+  <circle cx="264" cy="149" r="6" fill="#4bc18b"/>
+  <text x="600" y="155" fill="#aeb4c0" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">FindIt</text>
+  <rect x="230" y="220" width="740" height="76" rx="12" fill="#101114" stroke="#174BFF" stroke-width="2"/>
+  <circle cx="270" cy="258" r="13" fill="none" stroke="#8d96a6" stroke-width="3"/>
+  <path d="M280 268l11 11" stroke="#8d96a6" stroke-width="3" stroke-linecap="round"/>
+  <text x="315" y="266" fill="#f3f1eb" font-family="Arial, sans-serif" font-size="24">project proposal</text>
+  <text x="230" y="350" fill="#7f8795" font-family="Arial, sans-serif" font-size="14" letter-spacing="2">SEARCH RESULTS</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="230" y="372" width="740" height="62" rx="8" fill="#174BFF" opacity=".16"/>
+    <rect x="252" y="389" width="28" height="28" rx="5" fill="#174BFF"/>
+    <path d="M260 396h12M260 402h12M260 408h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <text x="300" y="399" fill="#f3f1eb" font-size="17">project-proposal.docx</text>
+    <text x="300" y="420" fill="#929baa" font-size="13">Documents · Modified recently</text>
+    <text x="940" y="408" fill="#aeb4c0" font-size="13" text-anchor="end">DOCX</text>
+    <path d="M250 456h700" stroke="#ffffff" stroke-opacity=".09"/>
+    <rect x="252" y="474" width="28" height="28" rx="5" fill="#353a45"/>
+    <path d="M260 481h12M260 487h12M260 493h8" stroke="#c4cad4" stroke-width="2" stroke-linecap="round"/>
+    <text x="300" y="484" fill="#e1e4ea" font-size="17">proposal-notes.md</text>
+    <text x="300" y="505" fill="#929baa" font-size="13">Text files · Matching content</text>
+    <text x="940" y="492" fill="#aeb4c0" font-size="13" text-anchor="end">MD</text>
+    <path d="M250 528h700" stroke="#ffffff" stroke-opacity=".09"/>
+    <rect x="252" y="546" width="28" height="28" rx="5" fill="#353a45"/>
+    <path d="M260 553h12M260 559h12M260 565h8" stroke="#c4cad4" stroke-width="2" stroke-linecap="round"/>
+    <text x="300" y="556" fill="#e1e4ea" font-size="17">proposal-data.xlsx</text>
+    <text x="300" y="577" fill="#929baa" font-size="13">Spreadsheets · Indexed locally</text>
+    <text x="940" y="564" fill="#aeb4c0" font-size="13" text-anchor="end">XLSX</text>
+  </g>
+</svg>
